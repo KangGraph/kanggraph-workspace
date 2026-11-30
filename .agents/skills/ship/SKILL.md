@@ -20,7 +20,7 @@ Execute the complete delivery workflow from an existing repository checkout. Wor
 
 ## 1. Establish the repository and request
 
-- In the KangGraph workspace, map `fe|frontend|web` to `kanggraph-fe` and `be|backend|api` to `kanggraph-be`. When invoked from the workspace root for one repository, select that named checkout explicitly. If both are named, use the workspace `multi-ship` skill instead of running this single-repository workflow.
+- In the KangGraph workspace, map `fe|frontend|web` to `kanggraph-fe`, `be|backend|api` to `kanggraph-be` and `rag|pipeline` to `kanggraph-rag`. When invoked from the workspace root for one repository, select that named checkout explicitly. If two or more are named, use the workspace `multi-ship` skill instead of running this single-repository workflow.
 - Parse the prompt to determine:
   - change kind: `feature` or `fix`; use `fix` for bug, regression, broken behavior, or correction language, otherwise use `feature`;
   - a short kebab-case `<name>` that accurately summarizes the requested change.
