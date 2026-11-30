@@ -25,10 +25,11 @@ Inspect both repositories concurrently and read their `AGENTS.md`, README, packa
 - verify the exact shared branch does not exist locally or remotely;
 - verify the expected worktree path does not already exist.
 
-Default paths for `<kind>/<name>` are:
+Never hardcode absolute paths: each person clones the workspace somewhere different. Set `workspace_dir="$(pwd -P)"` from the workspace root (the directory that contains both `kanggraph-fe/` and `kanggraph-be/`). The workspace root is the parent of every worktree; never derive the parent from a repository's own directory, and never place a worktree inside `kanggraph-fe/` or `kanggraph-be/`. This overrides the `ship` skill's per-repository parent derivation. For each `<repo>` (`kanggraph-fe` or `kanggraph-be`):
 
-- `/home/tray/Projects/kanggraph/kanggraph-fe-worktrees/<kind>-<name>`
-- `/home/tray/Projects/kanggraph/kanggraph-be-worktrees/<kind>-<name>`
+- canonical checkout: `$workspace_dir/<repo>`;
+- worktree root: `$workspace_dir/<repo>-worktrees/`, a separate folder beside the checkout;
+- worktree path for `<kind>/<name>`: `$workspace_dir/<repo>-worktrees/<kind>-<name>`.
 
 If any preflight fails, create neither worktree. Do not stash, reset, delete, overwrite, or rename existing work.
 
@@ -42,10 +43,10 @@ After both preflights pass, create both worktrees from their respective `origin/
 - coordinate any shared contract change before proceeding in either repo;
 - commit, push, and open only its own repository's PR, returning worktree path, branch, commit SHAs/links, PR URL, checks, and blockers.
 
-Use npm and the committed lockfile (`npm ci`) when installing dependencies. Expected baseline checks:
+Use pnpm and the committed lockfile (`pnpm install --frozen-lockfile`) when installing dependencies. Expected baseline checks:
 
-- FE: `npm run lint`, `npm run build`.
-- BE: `npm run lint`, `npm test`, `npm run build`.
+- FE: `pnpm run lint`, `pnpm run build`.
+- BE: `pnpm run lint`, `pnpm test`, `pnpm run build`.
 
 Run any additional checks required by the global/workspace `ship` skill or the repository instructions. For browser-visible changes, follow its Playwright requirements. There is no shared integrated FE+BE runtime configured in this workspace yet; do not pretend separate app checks prove an integrated API flow. Report an integration-runtime blocker if the change requires one.
 

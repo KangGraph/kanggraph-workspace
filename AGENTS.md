@@ -1,6 +1,6 @@
 # KangGraph workspace instructions
 
-This directory coordinates two independent Git repositories; it is not itself a Git repository. Keep application changes inside the selected repository's worktree.
+This directory coordinates two independent Git repositories (`kanggraph-fe` and `kanggraph-be`, cloned into it and gitignored here). The workspace root is itself a small Git repository that tracks only shared agent instructions and skills, never application code. Keep application changes inside the selected repository's worktree.
 
 ## Repository routing
 
@@ -16,10 +16,11 @@ This directory coordinates two independent Git repositories; it is not itself a 
 - Preflight both repositories before creating either worktree. If either is dirty, missing its requested base branch, or has a conflicting local/remote branch or worktree, create none and report the blockers.
 - Each repository gets its own isolated worktree, commits, push, and PR targeting `main`. Never commit application changes to the canonical checkouts or this workspace root.
 - A multi-repository request authorizes one independent implementation worker per repository. Agree on shared API contracts before parallel implementation; never let a worker edit the other repository.
-- Keep worktrees under each repository's sibling `<repo>-worktrees/` directory, with the same `<kind>-<name>` suffix in each.
+- Keep worktrees in `<repo>-worktrees/` folders directly under this workspace root, beside the checkouts and never inside `kanggraph-fe/` or `kanggraph-be/`, with the same `<kind>-<name>` suffix in each.
 
 ## Project checks
 
-- Frontend (`kanggraph-fe`): use npm; run `npm run lint` and `npm run build`.
-- Backend (`kanggraph-be`): use npm; run `npm run lint`, `npm test`, and `npm run build`.
+- Both repositories use pnpm; each pins the exact version in `package.json` (`packageManager`) and Node in `.nvmrc`. Install with `pnpm install --frozen-lockfile`.
+- Frontend (`kanggraph-fe`): run `pnpm run lint` and `pnpm run build`.
+- Backend (`kanggraph-be`): run `pnpm run lint`, `pnpm test`, and `pnpm run build`.
 - Follow each repository's own `AGENTS.md` and the workspace ship skill for additional checks, browser verification, commits, and PR creation.
