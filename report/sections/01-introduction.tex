@@ -1,0 +1,75 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Background}
+
+Many questions about a long document can only be answered from several of its parts.
+A chart may hold a value, a table may give its unit, and a paragraph on another page may explain what the chart shows.
+The MMLongBench-Doc benchmark studies this setting with 1,082 questions on 135 PDF documents that average 47.5 pages \citep{ma2024mmlongbench}.
+The best model in that study, GPT-4o, reached an F1 score of only 44.9\% \citep{ma2024mmlongbench}.
+Long documents with mixed content therefore remain hard even for large models.
+
+Retrieval-augmented generation (RAG) is a common way to ground a language model in a document.
+A retriever first selects the passages that look relevant to the question, and the model then answers from those passages \citep{lewis2020rag}.
+The passages are often chosen by comparing embeddings, which are vectors that represent the meaning of a text \citep{karpukhin2020dpr}.
+Figures, charts and tables need extra handling, such as a written description or an image of the page \citep{faysse2025colpali,wan2025mmgraphrag}.
+However, chunks, the short pieces that a document is split into, lose the structure of the document and the dependencies between its pages when each is encoded on its own \citep{sourati2026ladrag}.
+
+A knowledge graph can keep those dependencies explicit.
+It is a graph of data whose nodes are entities of interest and whose edges are relations between them \citep{hogan2021kg}.
+A graph of a document can record which page holds a figure, which paragraph refers to it and which entity both of them mention.
+Graph-based RAG systems have used graphs to answer questions that need several pieces of evidence \citep{gutierrez2024hipporag} or a view of a whole document collection \citep{edge2024graphrag}.
+This study asks how much such a graph helps on long multimodal documents.
+
+\section{Problem statement}
+
+Vector retrieval does not keep the links between the parts of a document.
+Chunks that are encoded in isolation lose structural and cross-page dependencies \citep{sourati2026ladrag}.
+A figure and the paragraph that discusses it then reach the model only if the retriever finds each of them on its own.
+
+The effect of the graph itself is hard to read from published systems.
+The graph-based methods in Table~\ref{tab:related} combine graph structure with embedding similarity, with generated summaries or with a model that traverses the graph.
+A gain over vector retrieval can therefore come from the graph, from the added component or from both.
+
+A graph is also not automatically better.
+One study found that graph-based methods did not consistently outperform BM25, a classical ranking by matching words \citep{he2026hvm}.
+Another attributes most of its gain to the graph \citep{guo2025raganything}.
+The two results come from different graphs, models and settings, and building a graph costs extra model calls.
+
+\section{Research questions}
+
+Three research questions follow from these problems.
+The graph in this study is stored in the Resource Description Framework (RDF), the W3C data model for graphs, and it is queried with SPARQL, the query language of RDF \citep{cyganiak2014rdf,harris2013sparql}.
+
+\begin{description}
+  \item[RQ1] How does retrieval over an RDF knowledge graph compare with multimodal vector retrieval in answer quality on long documents, when both use the same parser, models, prompt and limit on the text given to the model?
+  \item[RQ2] Does combining vector search with graph expansion improve on each method alone?
+  \item[RQ3] What does each method cost to index and to query, in money and in time?
+\end{description}
+
+\section{Objectives and contributions}
+
+The objective is to build a multimodal RAG system over knowledge graphs and to compare it with vector retrieval under equal conditions.
+The work has five parts.
+
+\begin{enumerate}
+  \item An indexing pipeline that turns a PDF into an RDF graph of its sections, pages, text blocks, tables and figures, with entities and relations that a language model extracts.
+  \item Three retrieval methods that share one parser, one set of captions, one answer model and one prompt: vector retrieval, graph retrieval through fixed SPARQL templates without embeddings, and a hybrid of the two.
+  \item SPARQL templates for five competency questions, which are questions that the graph must be able to answer \citep{noy2001ontology}.
+  \item A chatbot that answers questions about uploaded PDF files and cites the page and element behind each answer.
+  \item A comparison of the three retrieval methods on a sample of MMLongBench-Doc.
+\end{enumerate}
+
+\section{Scope and limitations}
+
+The study covers PDF documents.
+MMLongBench-Doc is the main benchmark, and the comparison uses a sample of its questions with one answer model.
+The results may therefore not carry over to other models or document collections.
+Each question of that benchmark concerns one document, so connections between documents need separate evidence.
+
+\section{Report structure}
+
+Chapter~\ref{ch:literature} reviews retrieval-augmented generation, long document understanding, knowledge graphs and graph-based retrieval.
+Chapter~\ref{ch:methodology} describes the data, the pipeline and the experiment.
+Chapter~\ref{ch:results} presents and discusses the results.
+Chapter~\ref{ch:conclusion} concludes the report.
