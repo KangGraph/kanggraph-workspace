@@ -1,0 +1,45 @@
+\chapter{Results and Discussion}
+\label{ch:results}
+
+% Fill numbers only from the metrics.json and report.md of the final runs, which are stored in the
+% team's private Kaggle dataset (KAN-42). No result is final yet.
+
+\section{Overall comparison}
+\label{sec:overall}
+
+% Sources: KAN-23 (vector), KAN-24 (graph), KAN-44 (hybrid).
+\placeholder{Main table of answer accuracy, F1 and page recall at k for the three methods, followed by what it shows for RQ1 and RQ2.}
+
+\section{Evidence types and page span}
+\label{sec:breakdown}
+
+\placeholder{Results by evidence type (text, table, chart, image, layout) and for single-page against cross-page questions.}
+
+\section{Cost and time}
+\label{sec:cost}
+
+% Known gaps: calls without a dated price are not counted, and the full-run configuration files
+% do not list the cache-read price.
+\placeholder{Indexing cost and time per document, cost and latency per question, cost per correct answer and plots of accuracy against cost and latency (RQ3).}
+
+\section{Competency questions}
+\label{sec:competency-results}
+
+\placeholder{For each of the five questions, an example query, its output and what it shows.}
+
+\section{Error analysis}
+\label{sec:errors}
+
+\placeholder{Cases where the graph wins, where it loses and where both fail, with the likely cause and the expansion trace.}
+
+\section{Questions across documents}
+\label{sec:cross-document}
+
+% Sources: KAN-41 and KAN-43, set of 30 questions (eval/docs/m3docvqa-30.md). Optional.
+% To state: the set is curated, small, and has no gold page labels.
+\placeholder{Document recall on the set of questions that need two or more documents, with and without links between documents. Remove this section if these runs are not made.}
+
+\section{Limitations}
+\label{sec:limitations}
+
+\placeholder{Size of the sample, number of models tested, changes of model versions at the provider and departures from the course brief.}

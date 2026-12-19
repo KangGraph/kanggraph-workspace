@@ -1,0 +1,52 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[english]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[round]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+% A visible box for text that is still to be written. Remove the command once no box is left.
+\newcommand{\placeholder}[1]{%
+  \par\medskip\noindent
+  \fcolorbox{gray}{gray!12}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textit{Placeholder:} #1}}%
+  \par\medskip}
+
+\title{Knowledge Graph Retrieval for Multimodal Question Answering on Long Documents}
+% TODO: full names and student numbers of the team, and the institution.
+\author{KangGraph team \\[0.5ex] \normalsize Course project, Topic 4: Knowledge Graphs for Multimodal RAG}
+\date{}
+
+% Chapters and sections only, so that the contents fit on one page.
+\setcounter{tocdepth}{1}
+
+\begin{document}
+
+\pagenumbering{roman}
+\maketitle
+
+\begin{abstract}
+\placeholder{A summary of the problem, the method, the main results and the conclusion. Written last.}
+\end{abstract}
+
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/01-introduction}
+\input{sections/02-literature-review}
+\input{sections/03-methodology}
+\input{sections/04-results-discussion}
+\input{sections/05-conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

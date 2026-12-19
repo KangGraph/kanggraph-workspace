@@ -1,0 +1,71 @@
+\chapter{Methodology}
+\label{ch:methodology}
+
+% Sources for the whole chapter: the code of kanggraph-rag, its eval/docs folder, the Linear
+% document "Konteks Project KangGraph" and the run files of the final runs.
+
+\section{Dataset and question sample}
+\label{sec:dataset}
+
+% Sources: KAN-11, eval/configs, the frozen manifest of the final runs.
+\placeholder{The MMLongBench-Doc revision, how the question sample was drawn and its make-up by evidence type and by single or several pages.}
+
+\section{Parsing and captioning}
+\label{sec:parsing}
+
+% To state: the benchmark parses with Docling with OCR off, the chatbot parses with LlamaParse.
+\placeholder{The parser, how pages are split into chunks and how figures and charts are captioned. All retrieval methods share this step.}
+
+\section{Ontology and graph construction}
+\label{sec:ontology}
+
+% Sources: KAN-7, KAN-12, KAN-15, graph/ontology.py, graph/build.py, graph/semantic.py.
+% To state: same-name links between documents are derived when a question is asked, not stored
+% at indexing time (KAN-38, which departs from KAN-15).
+\placeholder{Classes and relations of the RDF graph, how the structural layer and the entity layer are built, and the evidence kept for each extracted relation.}
+
+\section{Retrieval methods}
+\label{sec:retrieval}
+
+\subsection{Vector retrieval}
+\placeholder{Embedding model, similarity search, number of retrieved chunks and context budget.}
+
+\subsection{Graph retrieval}
+% Sources: graph/query.py, graph/question.py, retrieval/graph.py.
+\placeholder{Question analysis, choice of starting nodes, expansion through SPARQL templates and the limits of the expansion.}
+
+\subsection{Hybrid retrieval}
+% To state: the course brief defines configuration C as hybrid. The graph-only method is an
+% addition, and hybrid is run separately.
+\placeholder{How vector results and graph results are combined into one ranking.}
+
+\section{Answer generation and citations}
+\label{sec:answering}
+
+% To state: the graph and hybrid methods send pictures to the model, vector retrieval sends text
+% only. This affects the fairness of the comparison.
+\placeholder{Answer model, prompt, the content sent for each method and how citations to pages and elements are produced.}
+
+\section{Competency questions}
+\label{sec:competency}
+
+% Source: eval/docs/competency-queries.md (KAN-17).
+\placeholder{The five competency questions of the course brief and the SPARQL template for each.}
+
+\section{Demonstration system}
+\label{sec:demo}
+
+\placeholder{The web application, the worker that indexes uploaded files and how long the files are kept.}
+
+\section{Experimental setup and metrics}
+\label{sec:setup}
+
+% To state: answers are extracted with DeepSeek, not with GPT-4o as in the benchmark paper.
+% Define page recall at k here: the share of evidence pages found among the top k retrieved pages.
+\placeholder{Compared configurations, what is held equal between them, the metrics (accuracy, F1, page recall at k, cost and latency) and how answers are scored.}
+
+\section{Reproducibility}
+\label{sec:reproducibility}
+
+% The commit of the vector run (6286e71) must be on GitHub before it can be cited here.
+\placeholder{Model identifiers reported by the providers, software versions, code commit, configuration files and prices.}
