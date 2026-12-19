@@ -6,7 +6,7 @@
 Many questions about a long document can only be answered from several of its parts.
 A chart may hold a value, a table may give its unit, and a paragraph on another page may explain what the chart shows.
 The MMLongBench-Doc benchmark studies this setting with 1,082 questions on 135 PDF documents that average 47.5 pages \citep{ma2024mmlongbench}.
-The best model in that study, GPT-4o, reached an F1 score of only 44.9\% \citep{ma2024mmlongbench}.
+The best model in that study, GPT-4o, reached an F1 score, the harmonic mean of precision and recall, of only 44.9\% \citep{ma2024mmlongbench}.
 Long documents with mixed content therefore remain hard even for large models.
 
 Retrieval-augmented generation (RAG) is a common way to ground a language model in a document.
@@ -34,13 +34,16 @@ A gain over vector retrieval can therefore come from the graph, from the added c
 A graph is also not automatically better.
 One study found that graph-based methods did not consistently outperform BM25, a classical ranking by matching words \citep{he2026hvm}.
 Another attributes most of its gain to the graph \citep{guo2025raganything}.
-The two results come from different graphs, models and settings, and building a graph costs extra model calls.
+The two results come from different graphs, models and settings.
+Building such a graph also takes extra model calls \citep{edge2024graphrag}.
 
 \section{Research questions}
 
 Three research questions follow from these problems.
 The graph in this study is stored in the Resource Description Framework (RDF), the W3C data model for graphs, and it is queried with SPARQL, the query language of RDF \citep{cyganiak2014rdf,harris2013sparql}.
 
+% RQ2 and item 5 below need the 200-question hybrid run (KAN-44), which is not started.
+% Rewrite both if that run is not made.
 \begin{description}
   \item[RQ1] How does retrieval over an RDF knowledge graph compare with multimodal vector retrieval in answer quality on long documents, when both use the same parser, models, prompt and limit on the text given to the model?
   \item[RQ2] Does combining vector search with graph expansion improve on each method alone?

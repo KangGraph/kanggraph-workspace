@@ -10,8 +10,8 @@ Models that pair a sequence-to-sequence generator, which turns one text into ano
 The quality of such a system depends on what the retriever returns.
 
 The retriever decides which evidence the model can see.
-BM25, a classical ranking function, scores a passage by the query words that it contains.
-A dense retriever instead encodes the question and each passage as vectors and ranks passages by the inner product of the two.
+BM25, a classical ranking function, scores a passage by the query words that it contains \citep{karpukhin2020dpr}.
+A dense retriever instead encodes the question and each passage as vectors and ranks passages by the inner product of the two \citep{karpukhin2020dpr}.
 A dense retriever of this kind beat a BM25 system by 9 to 19 percentage points in top-20 retrieval accuracy on open-domain datasets \citep{karpukhin2020dpr}.
 
 Later systems add steps around this basic loop.
@@ -31,21 +31,20 @@ Experts annotated 1,082 questions on 135 documents that average 47.5 pages and a
 The evidence for an answer comes from text, images, charts, tables or page layout \citep{ma2024mmlongbench}.
 In addition, 33.7\% of the questions need several pages, and 20.6\% cannot be answered from the document, which tests whether a model invents an answer \citep{ma2024mmlongbench}.
 
-Large vision-language models, which read images as well as text, struggle with this benchmark.
-The best of the 14 evaluated models, GPT-4o, reached an F1 score of 44.9\% \citep{ma2024mmlongbench}.
-Twelve of them did worse than text-only language models that read an optical character recognition (OCR) transcript of the same documents \citep{ma2024mmlongbench}.
-Showing a model every page is therefore not enough on its own.
-
 The benchmark scores free-form answers in three steps.
 A model answers, a second language model (GPT-4o in the original study) extracts a short answer from the reply, and fixed rules compare it with the reference \citep{ma2024mmlongbench}.
 Integers must match exactly, decimal numbers may differ by 1\%, and most strings are scored by their average normalised Levenshtein similarity (ANLS), a measure of closeness at the level of characters, with a threshold of 0.5 \citep{ma2024mmlongbench}.
 The study reports a generalised accuracy and a generalised F1 score to balance answerable and unanswerable questions \citep{ma2024mmlongbench}.
-Retrieval can be measured separately with page recall at $k$, the share of evidence pages found among the top $k$ retrieved pages.
+
+Large vision-language models, which read images as well as text, struggle with this benchmark.
+The best of the 14 evaluated models, GPT-4o, reached an F1 score of 44.9\% \citep{ma2024mmlongbench}.
+Twelve of them did worse than their text-only counterparts, which read an optical character recognition (OCR) transcript of the same documents \citep{ma2024mmlongbench}.
+Showing a model every page is therefore not enough on its own.
 
 Other benchmarks combine several modalities and several documents.
 MultimodalQA contains 29,918 questions that require joint reasoning over text, tables and images \citep{talmor2021multimodalqa}.
 M3DocVQA extends it into an open search with 2,441 questions over 3,368 PDF documents \citep{cho2024m3docrag}.
-In such an open search, choosing what the model reads is part of the task.
+In such an open search, the system also has to choose what the model reads, and that choice starts with how a document is represented.
 
 \section{Retrieval for visually rich documents}
 \label{sec:visual}
@@ -106,12 +105,12 @@ It selects starting entities by embedding similarity, follows their direct relat
 
 Other work builds the graph over layout or pages instead of entities.
 LAD-RAG keeps a graph of page layout and cross-page dependencies beside the embeddings, and a language model agent queries both \citep{sourati2026ladrag}.
-Removing its graph queries lowered retrieval recall by 10\% on average \citep{sourati2026ladrag}.
+In a test on two long-document benchmarks, removing its graph queries lowered retrieval recall by 10\% on average at similar levels of irrelevant pages \citep{sourati2026ladrag}.
 MoLoRAG builds a graph of pages, lets a small vision-language model traverse it and combines the result with semantic relevance \citep{wu2025molorag}.
 
 A graph does not guarantee better answers.
 Graph-based methods did not consistently outperform a BM25 baseline, possibly because graphs built from local chunks hold incomplete or conflicting links \citep{he2026hvm}.
-The way a graph is built therefore matters as much as the decision to use one.
+The way a graph is built therefore affects whether it helps.
 
 \section{Summary and open questions}
 \label{sec:summary}
@@ -150,5 +149,5 @@ Each of them reaches its graph through embeddings, generated summaries or a mode
 
 Three questions remain open.
 First, to our knowledge, no study compares retrieval that reads an RDF graph through fixed SPARQL templates, without embeddings, with multimodal vector retrieval on long documents (RQ1).
-Second, we found no study that reports the graph alone, vectors alone and their combination side by side under the same models and the same amount of text given to the model (RQ2).
+Second, we found no study that reports graph retrieval without embeddings, vector retrieval and their combination side by side under the same models and the same amount of text given to the model (RQ2).
 Third, building a graph needs extra model calls, so any gain has to be weighed against the cost in money and time (RQ3).
