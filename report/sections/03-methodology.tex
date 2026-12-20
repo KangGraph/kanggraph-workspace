@@ -1,6 +1,16 @@
 \chapter{Methodology}
 \label{ch:methodology}
 
+The three methods retrieve evidence from the same prepared documents.
+Figure~\ref{fig:benchmark-pipeline} shows how a PDF becomes a set of excerpts that the answer model can cite.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/benchmark-pipeline.pdf}
+  \caption{Benchmark pipeline. Preparation preserves page and asset identifiers so that each accepted citation can be traced to its source.}
+  \label{fig:benchmark-pipeline}
+\end{figure}
+
 \section{Dataset and question sample}
 \label{sec:dataset}
 
@@ -8,8 +18,8 @@ The main evaluation uses a frozen 200-question sample of MMLongBench-Doc.
 The benchmark is pinned at revision \texttt{d73f0dc0be7e0a2ff6a403d5fe65fcd96461f384}. The full benchmark has 1,082 questions over 135 PDF documents \citep{ma2024mmlongbench}.
 The sample contains 200 questions over 100 PDF documents and 4,796 pages.
 A deterministic stratified sampler selected the sample with seed 42 and a tolerance of four questions, balancing page scope and multilabel evidence types.
-The frozen manifest hash is \texttt{23d3b447d926eed17ed3847251c83ccb68fce6f8a26e3e0a7ed0f590f936b307}.
 The selection covers every evidence type and includes unanswerable questions.
+The frozen manifest hash is\par\nopagebreak\noindent{\footnotesize\texttt{23d3b447d926eed17ed3847251c83ccb68fce6f8a26e3e0a7ed0f590f936b307}}.
 
 By page scope, 90 questions have evidence on a single page and 66 cross page boundaries.
 Forty-one are unanswerable and three have no valid page label.
@@ -25,7 +35,7 @@ Twenty-five questions need two PDFs and five need three, for 65 needed PDFs in t
 The hop-level gold annotations contain 62 gold pages across 28 questions with two gold pages and two with three.
 Sixteen questions have image evidence, and all 30 are answerable.
 The set was curated by hand to remove broken or guessable questions and questions with lost images. It is therefore not a random sample and is read as an indication only.
-Its frozen manifest hash is \texttt{1441389f28c76b600195e361a718c4ba42aa93e59da35279ee64fe57550f687e}.
+Its frozen manifest hash is\par\nopagebreak\noindent{\footnotesize\texttt{1441389f28c76b600195e361a718c4ba42aa93e59da35279ee64fe57550f687e}}.
 
 \section{Parsing and captioning}
 \label{sec:parsing}
@@ -53,6 +63,15 @@ The Configuration B, C and Hybrid adapters consume the worker inventory directly
 \label{sec:ontology}
 
 The knowledge graph is an RDF dataset with one named graph per PDF document \citep{cyganiak2014rdf}.
+Figure~\ref{fig:document-graphs} illustrates how a chart and a passage can refer to the same entity within and across documents.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/document-graphs.pdf}
+  \caption{Illustrative RDF fragments. Solid arrows show stored triples. The dashed link joins matching names in memory during retrieval. The evidence record describes the chart's relation to the entity.}
+  \label{fig:document-graphs}
+\end{figure}
+
 It has classes for documents, sections, pages, text blocks, assets, entities and evidence. The asset class is specialised into tables, figures, images, diagrams and charts.
 The structural layer writes \texttt{kg:contains} from a document to its pages and sections, from sections to subsections and pages, and from pages to blocks and assets.
 It also writes \texttt{kg:refersToFigure} and \texttt{kg:refersToTable} from a textual reference to the asset named by a caption number. When no caption declares that number, the reference points to the asset of that kind in reading order.
@@ -79,10 +98,20 @@ When a graph supplies one, the stored-edge form remains the subject of the cross
 \section{Retrieval methods}
 \label{sec:retrieval}
 
+The methods differ in how they find evidence and which images reach the answer model.
+Figure~\ref{fig:retrieval-methods} compares the three paths for the same question.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/retrieval-methods.pdf}
+  \caption{Retrieval in the final runs. Hybrid uses vector hits to seed graph traversal and again when combining the ranked lists. Only C and Hybrid attach original image crops.}
+  \label{fig:retrieval-methods}
+\end{figure}
+
 \subsection{Vector retrieval}
 
 Configuration B ranks canonical chunks only by embedding similarity to the question.
-Document excerpts are embedded during preparation with Cloudflare EmbeddingGemma 2, model \texttt{@cf/google/embeddinggemma-2}, using the document prefix \texttt{title: <filename> | text: <excerpt>}.
+Document excerpts are embedded during preparation with Cloudflare EmbeddingGemma 2, model {\small\texttt{@cf/google/embeddinggemma-2}}, using the document prefix \texttt{title: <filename> | text: <excerpt>}.
 At question time one query embedding is computed with the prefix \texttt{task: search result | query: <question>}.
 Both document and query vectors are unit normalised.
 The retriever compares the query against at most the larger of the configured top-$k$ and 50 candidate chunks, or against all chunks when fewer exist. It returns the top 10 ranked chunks.
@@ -187,6 +216,15 @@ Rows are ordered by seed score, evidence presence, relation priority, page and s
 \label{sec:demo}
 
 The demonstration is a web chat application with a Next.js frontend, a NestJS backend and a private Python retrieval worker.
+Figure~\ref{fig:demo-sequence} follows a document from upload to a private chat.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{figures/demo-sequence.pdf}
+  \caption{The backend checks the page count before storage. The worker builds both indexes from one LlamaParse inventory.}
+  \label{fig:demo-sequence}
+\end{figure}
+
 Authenticated users upload PDFs after explicit consent. They see indexing status, select ready and unexpired PDFs and choose a retrieval strategy available on every selected document before asking a question.
 The backend accepts PDFs up to 5 MiB and 50 pages. It keeps at most 5 active documents per user and allows 10 uploads and 100 PDF pages per user per UTC day.
 Before storing a PDF or starting paid work, the backend asks the worker for its actual page count.
@@ -210,6 +248,15 @@ The upload notice states that LlamaParse reports 48-hour retention for uploaded 
 
 The main experiment compares Configuration B, Configuration C and Hybrid on the frozen 200-question sample.
 The same comparison is repeated on the 30-question cross-document set.
+Figure~\ref{fig:evaluation-paths} shows the two scoring paths.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.94\linewidth]{figures/evaluation-paths.pdf}
+  \caption{Page recall uses retrieved pages regardless of citations. Here, two chunks from page 4 count as one page.}
+  \label{fig:evaluation-paths}
+\end{figure}
+
 Within each set, the three methods share the manifest, parser inventory and captions, canonical chunks, answer model, answer prompt, 24,000-character context budget, top-10 chunk limit and scorer.
 The graph settings are two hops, 12 seeds per source, 40 expanded nodes and 20 raw keyword hits, with BM25 reranking disabled and at most three image attachments.
 The final R5 series used one recorded run per method. The runs were executed in the order C, Hybrid and B on the merged code tree.
