@@ -1,0 +1,49 @@
+% Two shared web chats, linked in full, and selected prompts from the Claude Code sessions of this repository.
+I used Claude in two forms: the web chat for planning and learning, and Claude Code, an agent that works inside the repository.
+In Claude Code the agent wrote pipeline code, ran experiments, searched the literature, managed tickets and drafted parts of this report, including the text of Chapters~1 and~2 and the first version of this log.
+The web chats are linked in full.
+The table lists selected Claude Code prompts that show a decision, a check or something learned, each with the start of the reply.
+Routine instructions, such as approvals, merges and file operations, are left out.
+Dates are in 2026 and times are Western Indonesia Time (UTC+7).
+
+\subsubsection*{Claude, web chat}
+
+\begin{itemize}
+  \item Choosing a dataset and checking compute and providers, 18 and 27 November: \url{https://claude.ai/share/ac77f93f-0707-4a16-9ef2-8fd3cfae4a93}
+  \item Planning the project and its tickets, 28 November: \url{https://claude.ai/share/f54342ef-a58a-4d24-9da7-b21ee03270ca}
+\end{itemize}
+
+\needspace{12\baselineskip}
+\subsubsection*{Claude Code, terminal agent}
+
+\begin{footnotesize}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}@{}}
+    \toprule
+    Date and time & Prompt & Reply \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    30 Nov\newline 16:24 & no need for comparing it directly, just compare from the literature, and the current stack that we have. our app is actually deployed already in fly io, free. and that is the main thing, free. if we want to run this free (except for the api key), how should our architechture design be? & Understood, no direct comparison. I'll answer from the literature and your actual stack \ldots \\
+    \addlinespace
+    30 Nov\newline 16:56 & honestly, why do we even need graph and vector store? like in a deployed setting, would we actually store these documents that we receive from users? & You're right to question it. For most of what we're building, we don't need a persistent \ldots \\
+    \addlinespace
+    7 Dec\newline 23:27 & for 1, i'd still design it around the fact that a user might upload multiple document. & That's a fair correction. Isolation should be per user, with documents grouped inside it \ldots \\
+    \addlinespace
+    7 Dec\newline 23:47 & we need rdf per the project expectations. but if its in process, would it bear higher load on the python worker? & Not meaningfully, at the demo's scale. The heavy work stays outside the worker \ldots \\
+    \addlinespace
+    7 Dec\newline 23:51 & go with that plan, but no need for capping worker's memory for loaded graphs. now for the issue, repeat them again to me, and this time, separate the kg rag task and vector rag, since kg rag task is the more priority, and if we're going to go hybrid, do it after both are implemented independently & Here is the list again, split by track. These are the assumptions I'm building it on \ldots \\
+    \addlinespace
+    17 Dec\newline 14:02 & do 1. also can you explain to me the flaws we found earlier in an easier where someone that is not familiar with KG can understand? im still new to KG and retreival in general & I'll post the comments first. The tickets are in Indonesian, so I'll write them in \ldots \\
+    \addlinespace
+    19 Dec\newline 08:49 & in the kg path, who extracts the entities? why the benchmark is ocr off? what does no vector database run mean? why is Links between 2 pdfs not called in indexing yet, does it mean the capability of our KG is not in its peak because of this? how much question needs multidocument? & Let me check the code and the dataset so these answers aren't from memory. \\
+    \addlinespace
+    19 Dec\newline 12:23 & do you think 30 questions is enough for multi doc/pdf? & It's enough for a small supporting test, not enough to prove one method beats another. \ldots \\
+    \addlinespace
+    20 Dec\newline 05:27 & i see, so more chunks are better. test them & Understood. I'll run the real answer test on the 30 questions with bigger contexts. First \ldots \\
+    \addlinespace
+    20 Dec\newline 09:03 & why dont we just always turn OCR on & I'll check how OCR is currently set up in the parser before I answer. \\
+    \addlinespace
+    20 Dec\newline 11:36 & but it still multimodal right? even if its captioning, that caption is from images or other resources & Yes, you're right. The captions are generated from the images, so the vector method does \ldots \\
+\end{longtable}
+\end{footnotesize}
