@@ -45,7 +45,7 @@ The graph in this study is stored in the Resource Description Framework (RDF), t
 % All three methods have 200-question runs (KAN-23, KAN-24, KAN-44). The number of retrieved
 % chunks and the final run series are not decided, so Chapter 4 stays a placeholder.
 \begin{description}
-  \item[RQ1] How does retrieval over an RDF knowledge graph compare with vector retrieval in retrieval and answer quality on long documents, when both use the same parser, models, prompt and limit on the text given to the model?
+  \item[RQ1] How does retrieval over an RDF knowledge graph compare with multimodal vector retrieval in retrieval and answer quality on long documents, when both use the same parser, models, prompt and limit on the text given to the model?
   \item[RQ2] Does combining vector search with graph expansion improve on each method alone?
   \item[RQ3] What does each method cost to index and to query, in model calls, tokens and time?
 \end{description}
@@ -75,7 +75,7 @@ A second set, built from MultimodalQA \citep{talmor2021multimodalqa}, holds ques
 It is small and was selected by hand, so its results are read as indications only.
 
 The three methods differ in more than the way they search.
-The graph and hybrid methods also run a keyword search, and they send the original images of some retrieved figures to the model, while vector retrieval sends text only.
+The graph and hybrid methods also run a keyword search, and they send the original images of some retrieved figures to the model, while vector retrieval sends text only, with each figure represented by a written caption.
 Only the graph method makes a model call to analyse each question.
 A difference in results therefore cannot be attributed to the graph alone.
 
