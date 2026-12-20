@@ -1,46 +1,47 @@
 \chapter{Task Distribution}
 \label{app:tasks}
 
-% Rules of the course brief for the matrix:
-% - The rows follow how the project is actually structured.
-% - Each row sums to 100\%. Write "-" for 0\%.
-% - Bold the largest share of a row with \textbf{}. That member is the primary owner of the task.
-% - Two members may tie for the largest share only if the same two also tie on at least one
-%   other task.
-% - Every member is the primary owner of at least one task, and no member is a primary owner
-%   only of writing or documentation tasks.
-
-Table~\ref{tab:tasks} shows the share of each team member in every task.
+Table~\ref{tab:tasks} is a provisional allocation of the project's tasks.
+The shares are estimates derived from the team's repositories, issue history, and individual reflections.
+They await confirmation by all four team members.
 Each row adds up to 100\%, and a dash stands for 0\%.
 The largest share in a row is in bold and marks the primary owner of the task.
 
-\placeholder{The shares, agreed by the whole team.}
-
 \begin{table}[htb]
   \centering
-  \caption{Task distribution matrix.}
+  \caption{Task distribution matrix (provisional).}
   \label{tab:tasks}
   \begin{tabularx}{\linewidth}{@{}Xcccc@{}}
     \toprule
     Task or deliverable & Pascal & Tristan & Zaid & Daffa \\
     \midrule
-    Dataset sample and evaluation scripts & & & & \\
+    MMLongBench-Doc sample and evaluation scripts & 5\% & 15\% & - & \textbf{80\%} \\
     \addlinespace
-    Parsing and figure captioning & & & & \\
+    Cross-document benchmark set & \textbf{85\%} & - & - & 15\% \\
     \addlinespace
-    Vector retrieval & & & & \\
+    Parsing and figure captioning & 20\% & \textbf{80\%} & - & - \\
     \addlinespace
-    Knowledge graph construction & & & & \\
+    Vector retrieval & 20\% & \textbf{80\%} & - & - \\
     \addlinespace
-    Graph retrieval and competency questions & & & & \\
+    Knowledge graph construction & 10\% & \textbf{90\%} & - & - \\
     \addlinespace
-    Hybrid retrieval & & & & \\
+    RDF ontology and graph-store prototype & - & 10\% & \textbf{90\%} & - \\
     \addlinespace
-    Benchmark runs and analysis & & & & \\
+    Graph retrieval and competency questions & 15\% & \textbf{85\%} & - & - \\
     \addlinespace
-    Demo chatbot and deployment & & & & \\
+    Hybrid retrieval & 20\% & \textbf{80\%} & - & - \\
     \addlinespace
-    Report writing & & & & \\
+    Benchmark runs and analysis & 25\% & \textbf{60\%} & - & 15\% \\
+    \addlinespace
+    Demo chatbot & - & - & \textbf{100\%} & - \\
+    \addlinespace
+    Deployment & - & \textbf{100\%} & - & - \\
+    \addlinespace
+    Presentation slides & - & - & \textbf{100\%} & - \\
+    \addlinespace
+    Project planning and issue tracking & \textbf{70\%} & 25\% & 5\% & - \\
+    \addlinespace
+    Report writing & 35\% & \textbf{55\%} & 5\% & 5\% \\
     \bottomrule
   \end{tabularx}
 \end{table}
