@@ -44,6 +44,7 @@ Showing a model every page is therefore not enough on its own.
 Retrieving only a few pages brings its own trade-off.
 On this benchmark, giving a text-based RAG system four retrieved pages instead of one raised accuracy on cross-page questions from 7.8\% to 12.2\% \citep{cho2024m3docrag}.
 It also lowered accuracy on unanswerable questions from 41.3\% to 38.1\% \citep{cho2024m3docrag}.
+The number of retrieved pages is therefore a setting that changes results.
 
 Other benchmarks combine several modalities and several documents.
 MultimodalQA contains 29,918 questions that require joint reasoning over text, tables and images \citep{talmor2021multimodalqa}.
@@ -122,6 +123,7 @@ Graph-based and vector retrieval have complementary strengths.
 A study that ran both under one protocol on text-only tasks found no consistent winner in question answering \citep{han2026ragvsgraphrag}.
 Vector retrieval did better on single-step and detail questions, and graph-based retrieval did better on questions that need several reasoning steps \citep{han2026ragvsgraphrag}.
 A benchmark built for this comparison likewise found basic RAG at least as good as graph-based methods on simple fact retrieval, and behind them on complex reasoning \citep{xiang2026graphbench}.
+The value of a graph thus depends on the question, and also on what the graph holds.
 
 A graph built by a model can miss what a question needs.
 Only about two thirds of the answer entities appeared in the extracted knowledge graph on two datasets, and retrieval from that graph generally underperformed on question answering \citep{han2026ragvsgraphrag}.
