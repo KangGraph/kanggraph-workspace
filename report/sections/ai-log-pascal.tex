@@ -1,81 +1,59 @@
-% Selected from two shared web chats and from the Claude Code sessions of this repository.
+% Two shared web chats, linked in full, and selected prompts from the Claude Code sessions of this repository.
 I used Claude in two forms: the web chat for planning and learning, and Claude Code, an agent that works inside the repository.
 In Claude Code the agent wrote pipeline code, ran experiments, searched the literature, managed tickets and drafted parts of this report, including the text of Chapters~1 and~2 and the first version of this log.
-The tables list selected prompts that show a decision, a check or something learned.
+The web chats are linked in full.
+The table lists selected Claude Code prompts that show a decision, a check or something learned, each with the start of the reply.
 Routine instructions, such as approvals, merges and file operations, are left out.
+Dates are in 2026 and times are Western Indonesia Time (UTC+7).
 
 \subsubsection*{Claude, web chat}
 
-Shared chats: \url{https://claude.ai/share/ac77f93f-0707-4a16-9ef2-8fd3cfae4a93} and \url{https://claude.ai/share/f54342ef-a58a-4d24-9da7-b21ee03270ca}.
+\begin{itemize}
+  \item Choosing a dataset and checking compute and providers, 18 and 27 November: \url{https://claude.ai/share/ac77f93f-0707-4a16-9ef2-8fd3cfae4a93}
+  \item Planning the project and its tickets, 28 November: \url{https://claude.ai/share/f54342ef-a58a-4d24-9da7-b21ee03270ca}
+\end{itemize}
 
-\begin{footnotesize}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}@{}}
-    \toprule
-    Prompt, as typed & What came of it \\
-    \midrule
-    \endhead
-    \bottomrule
-    \endfoot
-    saya punya task research ini, adakah dataset yang cocok yang bisa dijadikan sebagai acuan benchmark, sehingga bisa kita dapatkan kontribusi KG pada multimodal RAG? & No single dataset measures what a knowledge graph adds. The answer proposed combining public benchmarks. \\
-    \addlinespace
-    enggak, maksudnya emang jangan ada kontribusi KG, tapi yang bisa kita tambahkan kontribusi KG & Corrected the request: the dataset should have no graph, so that building one is our contribution. \\
-    \addlinespace
-    in the MMLongBench-Doc paper, what kind of RAG do they use? conventional (vector based, or others)? or GraphRAG (KG based) & Learned that it is a benchmark paper and not a RAG method. \\
-    \addlinespace
-    what if this, i use a paid subscription of opencode, then i run benchmarks on their models with vector rag and graph rag on the mmlongbench-doc. would that work? & Workable, with limits on what the subscription covers. Later benchmark runs used OpenCode Go. \\
-    \addlinespace
-    nah ide saya adalah mencoba membuat chatbot llm yang keahliannya adalah memahami paper/dokumen. secara eksperimen, saya ingin mencoba membandingkan llm yang sama tapi dengan metode rag berbeda & Stated the project idea: one model, two retrieval methods, and a working demo. \\
-    \addlinespace
-    anda bilang proses dokumen demo di awal, jangan proses saat pengguna mengunggah, kenapa ini? & Questioned the advice to preprocess demo documents. Upload was later made a core feature. \\
-    \addlinespace
-    sebenernya saya masih belajar KG, LLM, dan multimodal ini, saya belum paham cara kerjanya, jadi bisakah anda jelaskan dulu flownya gimana? & Learned the flow from a document to an answer. \\
-    \addlinespace
-    adakah cara untuk mengevaluasi cost api selama seluruh step di pipeline? tentunya tidak hanya akurasi yang dinilai dieksperimen, tapi juga dari waktu dan penggunaan resource & Cost and time became part of the evaluation, tracked for every model call. \\
-    \addlinespace
-    hmm, eksperimen A itu gausah deh, B dan C aja biar cut cost & Dropped the text-only configuration to save cost. \\
-\end{longtable}
-\end{footnotesize}
-
+\needspace{12\baselineskip}
 \subsubsection*{Claude Code, terminal agent}
 
 \begin{footnotesize}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.55\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}@{}}
     \toprule
-    Prompt, as typed & What came of it \\
+    Date and time & Prompt, as typed & Start of Claude's reply \\
     \midrule
     \endhead
     \bottomrule
     \endfoot
-    our app is actually deployed already in fly io, free. and that is the main thing, free. if we want to run this free (except for the api key), how should our architechture design be? & Split the system into a heavy offline part and a small deployed part. The choice of embedder followed. \\
+    30 Nov\newline 16:24 & no need for comparing it directly, just compare from the literature, and the current stack that we have. our app is actually deployed already in fly io, free. and that is the main thing, free. if we want to run this free (except for the api key), how should our architechture design be? & Understood, no direct comparison. I'll answer from the literature and your actual stack \ldots \\
     \addlinespace
-    honestly, why do we even need graph and vector store? like in a deployed setting, would we actually store these documents that we receive from users? & No permanent stores: each user's files are kept for a short time and graphs are loaded in memory. \\
+    30 Nov\newline 16:56 & honestly, why do we even need graph and vector store? like in a deployed setting, would we actually store these documents that we receive from users? & You're right to question it. For most of what we're building, we don't need a persistent \ldots \\
     \addlinespace
-    i'd still design it around the fact that a user might upload multiple document. & Data is separated by user, with that user's documents grouped together so that they can be linked. \\
+    7 Dec\newline 23:27 & for 1, i'd still design it around the fact that a user might upload multiple document. & That's a fair correction. Isolation should be per user, with documents grouped inside it \ldots \\
     \addlinespace
-    we need rdf per the project expectations. but if its in process, would it bear higher load on the python worker? & Not at the size of the demo. Kept RDF with an in-process store. \\
+    7 Dec\newline 23:47 & we need rdf per the project expectations. but if its in process, would it bear higher load on the python worker? & Not meaningfully, at the demo's scale. The heavy work stays outside the worker \ldots \\
     \addlinespace
-    separate the kg rag task and vector rag, since kg rag task is the more priority, and if we're going to go hybrid, do it after both are implemented independently & Graph and vector retrieval were planned as separate tracks, with hybrid last. \\
+    7 Dec\newline 23:51 & go with that plan, but no need for capping worker's memory for loaded graphs. now for the issue, repeat them again to me, and this time, separate the kg rag task and vector rag, since kg rag task is the more priority, and if we're going to go hybrid, do it after both are implemented independently & Here is the list again, split by track. These are the assumptions I'm building it on \ldots \\
     \addlinespace
-    can you explain to me the flaws we found earlier in an easier where someone that is not familiar with KG can understand? im still new to KG and retreival in general & Learned why graph retrieval missed pages before deciding which flaws to fix. \\
+    17 Dec\newline 14:02 & do 1. also can you explain to me the flaws we found earlier in an easier where someone that is not familiar with KG can understand? im still new to KG and retreival in general & I'll post the comments first. The tickets are in Indonesian, so I'll write them in \ldots \\
     \addlinespace
-    in the kg path, who extracts the entities? why the benchmark is ocr off? [...] why is Links between 2 pdfs not called in indexing yet, does it mean the capability of our KG is not in its peak because of this? & Found that links between documents were never built in the benchmark. This led to the cross-document linking ticket. \\
+    19 Dec\newline 08:49 & in the kg path, who extracts the entities? why the benchmark is ocr off? what does no vector database run mean? why is Links between 2 pdfs not called in indexing yet, does it mean the capability of our KG is not in its peak because of this? how much question needs multidocument? & Let me check the code and the dataset so these answers aren't from memory. \\
     \addlinespace
-    is this the best way to go about cross document KG? refer to literatures & Matching exact names is a common baseline, not the best method. The project kept it. \\
+    19 Dec\newline 09:30 & if talking about best practice, is this the best way to go about cross document KG? refer to literatures & I'll check the literature before judging this, and also whether exact-name matching was a \ldots \\
     \addlinespace
-    why should the user tick the pdf he uploaded? where is that design from? & The interface selects an uploaded file by itself. The description given to me was wrong. \\
+    19 Dec\newline 11:29 & why should the user tick the pdf he uploaded? where is that design from? & I called it "ticking" from reading the code, and I haven't confirmed how the picker \ldots \\
     \addlinespace
-    do you think 30 questions is enough for multi doc/pdf? & Only as supporting evidence. The report reads that set as an indication. \\
+    19 Dec\newline 12:23 & do you think 30 questions is enough for multi doc/pdf? & It's enough for a small supporting test, not enough to prove one method beats another. \ldots \\
     \addlinespace
-    should KG be expected to perform better? refer to literatures & The two were close and the gap was not statistically significant. The remaining difference came from design, mainly page order. \\
+    19 Dec\newline 21:33 & its still worse, why is that? you still haven't gotten that one down? should KG be expected to perform better? refer to literatures, and for every literature that you fetch, save them to disk when possible, in this workspace as references (gitignore tho or dont push to remote). & I'll answer from the literature, and I'll save every paper I use to a git-ignored folder \ldots \\
     \addlinespace
-    i just realized, pure KG based RAG doesnt replace vectors right. it complements, what do you think of that notion? & Supported by published comparisons, which report gains from combining the two. The hybrid run followed. \\
+    19 Dec\newline 21:39 & and i just realized, pure KG based RAG doesnt replace vectors right. it complements, what do you think of that notion? & I agree, and the evidence supports it. I'd tighten the idea in a few ways. \ldots \\
     \addlinespace
-    i see, so more chunks are better. test them & The fixed number of chunks had been a binding limit, most of all for vector retrieval. \\
+    20 Dec\newline 05:27 & i see, so more chunks are better. test them & Understood. I'll run the real answer test on the 30 questions with bigger contexts. First \ldots \\
     \addlinespace
-    wait, didnt our method include captioning? & Caught a wrong suggestion. The misses came from pictures the parser did not find and from short captions. \\
+    20 Dec\newline 08:59 & wait, didnt our method include captioning? & Possibly. The figure chunks I saw may be those captions, so I'll check what the pipeline \ldots \\
     \addlinespace
-    why dont we just always turn OCR on & A test showed a small expected gain, and every prepared document would have to be rebuilt. \\
+    20 Dec\newline 09:03 & why dont we just always turn OCR on & I'll check how OCR is currently set up in the parser before I answer. \\
     \addlinespace
-    but it still multimodal right? even if its captioning, that caption is from images or other resources & Reversed an edit that had removed the word multimodal from the first research question. \\
+    20 Dec\newline 11:36 & but it still multimodal right? even if its captioning, that caption is from images or other resources & Yes, you're right. The captions are generated from the images, so the vector method does \ldots \\
 \end{longtable}
 \end{footnotesize}
