@@ -118,10 +118,38 @@ The log preserves my original wording. I marked shortened prompts as excerpts. A
 \section{Muhammad Zaid Ats Tsabit}
 
 \subsection*{Individual contribution reflection}
-\placeholder{150 words, written by this member.}
+My main contribution to KangGraph was prototyping how the system could connect evidence across PDFs and still show the page supporting each claim. I tested a named graph per PDF and used evidence nodes to record source pages for relationships. The prototype showed that SPARQL could follow a link across documents and return the relevant pages after the graphs were saved and reloaded. This gave the team a pattern for preserving page provenance in graph retrieval. I also compared RDFLib and Oxigraph on the same synthetic graphs. Checking that both stores returned the same results before comparing load time and memory helped me make a recommendation the team could use when choosing an in-process graph store. The biggest lesson for me was that matching labels is only a starting point. A cross-document link needs evidence, so that the system can explain what it connected and where that information came from.
 
 \subsection*{Generative AI use}
-\placeholder{The prompting log, or a declaration of non-use.}
+I used Claude Code and Codex to help develop and check the RDF prototype.
+
+\begin{footnotesize}
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.46\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  Prompt & Reply & How the output was used \\
+  \midrule
+  ``Kalau tiap PDF punya named graph sendiri dan satu relasi bisa didukung beberapa kutipan, gimana cara nyimpen provenance sampai ke halaman sumber? Coba bandingin evidence node, RDF reification, dan RDF-star dari sisi kemudahan query dan kompatibilitas tool.'' &
+  ``Buat KAN-7, gua akan simpan satu triple untuk relasi dan satu node \texttt{kg:Evidence} untuk setiap kutipan.'' &
+  I used it to choose evidence nodes for storing the source page of each citation. \\
+  \addlinespace
+  ``Kalau dua PDF menyebut entitas yang kelihatannya sama, seberapa kuat makna \texttt{owl:sameAs}? Kapan lebih masuk akal pakai relasi \texttt{kg:sameAs} yang kita definisikan sendiri, dan apa konsekuensinya buat query lintas dokumen?'' &
+  ``\texttt{owl:sameAs} menyatakan identitas penuh. \texttt{kg:sameAs} bisa menyatakan dugaan identitas yang dipakai untuk retrieval.'' &
+  I used it to link matching entities with \texttt{kg:sameAs} instead of \texttt{owl:sameAs}. \\
+  \addlinespace
+  ``Misalnya satu fakta ada di PDF A dan fakta pelengkapnya ada di PDF B. Gimana cara ngetes bahwa query SPARQL bisa menghubungkan keduanya sambil tetap nunjukin halaman sumber masing-masing?'' &
+  ``Pakai dua named graph dan satu hasil yang bisa dicek persis.'' &
+  I used it to write a small two-PDF test for the cross-document query. \\
+  \addlinespace
+  ``Buat prototipe Python yang jalan in-process, apa trade-off antara rdflib dan Oxigraph? Metrik apa yang harus gua ukur supaya rekomendasinya relevan buat KangGraph?'' &
+  ``Buat prototipe KangGraph, gua akan merekomendasikan Oxigraph in-process untuk worker \ldots'' &
+  I used it to pick the metrics for comparing RDFLib and Oxigraph. \\
+  \addlinespace
+  ``Spike ini menjalankan delapan query pada graf sintetis, termasuk CQ4 yang melintasi dua named graph. Kita belum menguji load dari Neon, dan entitasnya masih ditulis manual.'' &
+  ``KAN-7 sudah menunjukkan bahwa desain RDF-nya bisa menjalankan query lintas PDF \ldots'' &
+  I used it to separate what the spike proved from what still needs real PDFs. \\
+  \bottomrule
+\end{tabularx}
+\end{footnotesize}
 
 \clearpage
 \section{Daffa Naufal Rahadian}
