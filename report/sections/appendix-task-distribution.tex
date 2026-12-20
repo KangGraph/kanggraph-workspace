@@ -1,0 +1,46 @@
+\chapter{Task Distribution}
+\label{app:tasks}
+
+% Rules of the course brief for the matrix:
+% - The rows follow how the project is actually structured.
+% - Each row sums to 100\%. Write "-" for 0\%.
+% - Bold the largest share of a row with \textbf{}. That member is the primary owner of the task.
+% - Two members may tie for the largest share only if the same two also tie on at least one
+%   other task.
+% - Every member is the primary owner of at least one task, and no member is a primary owner
+%   only of writing or documentation tasks.
+
+Table~\ref{tab:tasks} shows the share of each team member in every task.
+Each row adds up to 100\%, and a dash stands for 0\%.
+The largest share in a row is in bold and marks the primary owner of the task.
+
+\placeholder{The shares, agreed by the whole team.}
+
+\begin{table}[htb]
+  \centering
+  \caption{Task distribution matrix.}
+  \label{tab:tasks}
+  \begin{tabularx}{\linewidth}{@{}Xcccc@{}}
+    \toprule
+    Task or deliverable & Pascal & Tristan & Zaid & Daffa \\
+    \midrule
+    Dataset sample and evaluation scripts & & & & \\
+    \addlinespace
+    Parsing and figure captioning & & & & \\
+    \addlinespace
+    Vector retrieval & & & & \\
+    \addlinespace
+    Knowledge graph construction & & & & \\
+    \addlinespace
+    Graph retrieval and competency questions & & & & \\
+    \addlinespace
+    Hybrid retrieval & & & & \\
+    \addlinespace
+    Benchmark runs and analysis & & & & \\
+    \addlinespace
+    Demo chatbot and deployment & & & & \\
+    \addlinespace
+    Report writing & & & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
