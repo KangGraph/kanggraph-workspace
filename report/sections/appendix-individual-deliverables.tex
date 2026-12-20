@@ -155,7 +155,11 @@ I used Claude Code and Codex to help develop and check the RDF prototype.
 \section{Daffa Naufal Rahadian}
 
 \subsection*{Individual contribution reflection}
-\placeholder{150 words, written by this member.}
+My main contribution to KangGraph was designing the evaluation workflow and preparing the MMLongBench-Doc dataset for experiments. I worked on a dataset loader that converts questions, reference answers, evidence types, and page labels into a common format. I also worked on reproducible sampling so that each retrieval method faced the same questions.
 
-\subsection*{Generative AI use}
-\placeholder{The prompting log, or a declaration of non-use.}
+The hardest part was deciding what counts as a retrieved page. Five chunks can come from four pages, and the answer may cite only two of them. I learned to separate the evidence the system retrieved from the evidence the model cited. That distinction shaped how I checked page recall.
+
+I also reviewed how the evaluator extracts answers before applying the benchmark rules. If I repeated the project, I would test the extractor earlier on a small set of manually checked responses, especially numeric answers, lists, and unanswerable questions. That would help distinguish scoring errors from retrieval failures.
+
+\subsection*{Prompting log}
+\input{sections/ai-log-daffa}
