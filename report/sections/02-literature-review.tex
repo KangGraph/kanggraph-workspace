@@ -7,12 +7,11 @@
 A language model that can search an external collection is not limited to what it stored during training.
 This design is called retrieval-augmented generation (RAG).
 Models that pair a sequence-to-sequence generator, which turns one text into another, with a dense vector index of Wikipedia outperformed models that rely only on their trained weights on open-domain question answering \citep{lewis2020rag}.
-The quality of such a system depends on what the retriever returns.
 
-The retriever decides which evidence the model can see.
+The retriever decides which evidence the model can see, so the quality of such a system depends on what the retriever returns.
 BM25, a classical ranking function, scores a passage by the query words that it contains \citep{karpukhin2020dpr}.
 A dense retriever instead encodes the question and each passage as vectors and ranks passages by the inner product of the two \citep{karpukhin2020dpr}.
-A dense retriever of this kind beat a BM25 system by 9 to 19 percentage points in top-20 retrieval accuracy on open-domain datasets \citep{karpukhin2020dpr}.
+One such retriever beat a BM25 system by 9 to 19 percentage points in top-20 retrieval accuracy on open-domain datasets \citep{karpukhin2020dpr}.
 
 Later systems add steps around this basic loop.
 A survey groups RAG designs into naive, advanced and modular RAG \citep{gao2023survey}.
@@ -29,7 +28,7 @@ MP-DocVQA extends the task to documents of several pages, where a method can als
 MMLongBench-Doc tests whether a model can use a long document with mixed content.
 Experts annotated 1,082 questions on 135 documents that average 47.5 pages and about 21,000 text tokens \citep{ma2024mmlongbench}.
 The evidence for an answer comes from text, images, charts, tables or page layout \citep{ma2024mmlongbench}.
-In addition, 33.7\% of the questions need several pages, and 20.6\% cannot be answered from the document, which tests whether a model invents an answer \citep{ma2024mmlongbench}.
+Among the questions, 33.7\% need several pages, and 20.6\% cannot be answered from the document, which tests whether a model invents an answer \citep{ma2024mmlongbench}.
 
 The benchmark scores free-form answers in three steps.
 A model answers, a second language model (GPT-4o in the original study) extracts a short answer from the reply, and fixed rules compare it with the reference \citep{ma2024mmlongbench}.
@@ -81,7 +80,7 @@ SPARQL queries such a dataset by matching graph patterns, and a query can be res
 
 An ontology defines the classes and relations that a graph may use.
 Its scope is often set with competency questions, which a knowledge base built on the ontology should be able to answer \citep{noy2001ontology}.
-A graph built in this way from a document can also serve as the index of a RAG system.
+A graph built in this way from a document can also be the index of a RAG system.
 
 \section{Graph-based retrieval-augmented generation}
 \label{sec:graphrag}
@@ -172,7 +171,7 @@ Each of them reaches its graph through embeddings, generated summaries or a mode
 \end{table}
 
 Three questions remain open.
-First, to our knowledge, no study compares retrieval that reads an RDF graph through fixed SPARQL templates, without embeddings, with multimodal vector retrieval on long documents (RQ1).
+First, to our knowledge, no study compares retrieval from an RDF graph through fixed SPARQL templates and without embeddings against multimodal vector retrieval on long documents (RQ1).
 Second, we found no study that reports graph retrieval without embeddings, vector retrieval and their combination side by side under the same models and the same amount of text given to the model (RQ2).
 The closest study we found enters its graphs through embeddings and gives its combination more text than each method alone \citep{han2026ragvsgraphrag}.
 Third, building a graph needs extra model calls, so any gain has to be weighed against the added cost in tokens and time (RQ3).
