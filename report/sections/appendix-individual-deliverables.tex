@@ -56,16 +56,16 @@ I now want to see which passages reached the model and how it used them in its a
 \subsection*{Generative AI use}
 I used GPT-6.3 Astra in Pi to coordinate the work. It delegated tasks to DeepSeek V4.1 Flash through OpenCode Go.
 The agents helped run the benchmarks, check the scores, draft and edit the report, and prepare this reflection and prompting log.
-These are selected prompts I sent to Pi, with the original wording preserved.
+The first two entries quote the opening of each prompt. The third gives the full prompt.
 
 \begin{footnotesize}
 \noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.49\linewidth}>{\raggedright\arraybackslash}X@{}}
   \toprule
   Prompt & How the output was used \\
   \midrule
-  ``pls do as ur recommendation, delegate the work. Also why not check 10 chunk too?'' & The agents compared 5, 8 and 10 chunks using saved retrieval results. With the same character limit, 10 chunks covered more evidence but left more excerpts incomplete. \\
+  ``ship grill me be and fe want to implement my own chatbot from these templates:'' & I used the Vercel AI SDK chatbot as a starting point. The agents helped me adapt it to a separate frontend and backend with a local PostgreSQL database. \\
   \addlinespace
-  ``should we testing char budget too?'' & The agents compared context limits of 12,000, 18,000 and 24,000 characters offline. We used 10 chunks and 24,000 characters for the final benchmark. \\
+  ``ship RAG, BE, and FE with dedicated private RAG storage, a PDF processing and retention notice, and conservative upload limits.'' & The agents helped me connect the chatbot to the retrieval worker, keep uploaded documents private and explain the upload limits and retention policy to users. \\
   \addlinespace
   ``also could u delegate work to do the final run of oue multi hop 30 questions each? it's linked with issue KAN-41 and KAN-43. the dataset is on the kaggle'' & The agents ran all three methods on the same 30 questions. The report includes the interrupted vector request and a separate comparison of the 29 questions all methods completed. \\
   \bottomrule
