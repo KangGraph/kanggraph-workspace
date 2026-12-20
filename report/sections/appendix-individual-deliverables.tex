@@ -63,11 +63,11 @@ These are selected prompts I sent to Pi, with the original wording preserved.
   \toprule
   Prompt & How the output was used \\
   \midrule
+  ``pls do as ur recommendation, delegate the work. Also why not check 10 chunk too?'' & The agents compared 5, 8 and 10 chunks using saved retrieval results. With the same character limit, 10 chunks covered more evidence but left more excerpts incomplete. \\
+  \addlinespace
+  ``should we testing char budget too?'' & The agents compared context limits of 12,000, 18,000 and 24,000 characters offline. We used 10 chunks and 24,000 characters for the final benchmark. \\
+  \addlinespace
   ``also could u delegate work to do the final run of oue multi hop 30 questions each? it's linked with issue KAN-41 and KAN-43. the dataset is on the kaggle'' & The agents ran all three methods on the same 30 questions. The report includes the interrupted vector request and a separate comparison of the 29 questions all methods completed. \\
-  \addlinespace
-  ``pls delegate the work for that'' & This referred to the Humanizer editing pass. The agents revised the abstract and five chapters, checked the numbers and citations, and rebuilt the PDF. \\
-  \addlinespace
-  ``could u fill the individual contribution reflection and the gen ai use for me (tristan agra yudhistira). tell them what's my work and about reflection, this is my first time building RAG and Graph RAG on real chatbot web, so the experience is great and blabla. delegate the work'' & The agents used my description of the experience and the project commit history to draft this reflection. They used the conversation to compile this log. \\
   \bottomrule
 \end{tabularx}
 \end{footnotesize}
