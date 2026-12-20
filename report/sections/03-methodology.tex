@@ -235,6 +235,7 @@ Indexing runs the knowledge-graph strategy first and the vector strategy second 
 Hybrid retrieval is derived at question time. It is offered only when every selected document has both graph and vector indexes ready.
 A chat request names one to five owned, ready and unexpired document identifiers and a shared strategy. The worker returns an answer with page-grounded citations that resolve to page crops.
 Chats that use document retrieval stay private and cannot be shared.
+A public instance runs at \url{https://kanggraph-fe.fly.dev} and is not part of the benchmark runs.
 
 Stored PDFs, vectors, graphs, crops and indexes are kept for 24 hours by default after upload.
 Production configuration caps retention at 24 hours. Both the interface and the backend expose the remaining time.
@@ -311,7 +312,8 @@ The final R5 series used one recorded run per method. The runs were executed in 
 
 The recorded R5 runs left 22 terminal evaluator-parse failures at score zero, with 6 for C, 6 for Hybrid and 10 for B.
 A separate evaluator-only recovery retried those failed rows from their saved responses with the same frozen evaluator, prompt, parser and scorer.
-It recovered 22 of 22 rows in 24 evaluator requests with no answer, retrieval, embedding or preparation calls. Nonfailed predictions and page recall were unchanged.
+It recovered 22 of 22 rows in 24 evaluator requests, at most two per row, with no answer, retrieval, embedding or preparation calls.
+Those requests used 20{,}184 input, 1{,}753 output and 1{,}093 reasoning tokens, with a provider raw list cost of \$0.00269.
 The final recovered view therefore has 200 completed rows for every method.
 In the 30-question series, B had one failed row with missing retrieval telemetry after an interruption.
 The original 30-question view keeps that row at zero. A matched-29 sensitivity view excludes it from every method.
@@ -360,8 +362,8 @@ Latency is recorded from tracker stage spans in milliseconds, including pipeline
 \section{Reproducibility}
 \label{sec:reproducibility}
 
-The implementation baseline is merged commit {\footnotesize\texttt{7730bbc412cec064059d4fdf2585b57f07884abf}} with tree {\footnotesize\texttt{347ca82ff0110637fe71bfd6ed8dfc2c4d96f58c}}.
-The final runs used a checkout whose only differences were documentation changes. Its implementation tree was identical.
+The implementation baseline is merged commit {\footnotesize\texttt{7730bbc412cec064059d4fdf2585b57f07884abf}} (PR 50).
+The final runs used source head {\footnotesize\texttt{9fcb70eba60a1f5f54b2fba09600df75ad8f6bed}}, whose tree {\footnotesize\texttt{347ca82ff0110637fe71bfd6ed8dfc2c4d96f58c}} is identical to that commit's and whose checkout differed only in documentation.
 The environment uses Python 3.12, Docling 2.154.0 and locked project dependencies.
 Answer generation, captioning and graph extraction request \texttt{glm-5.3-flash} through OpenCode Go at \texttt{https://opencode.ai/inference/go/openai/v1}.
 Answer calls use temperature 0, low reasoning effort and a 2,048-token ceiling. Caption and extraction calls use temperature 0, low reasoning effort, an 8,192-token ceiling and concurrency 4.
@@ -377,6 +379,19 @@ The 30-question series uses older fixtures with parser identity \texttt{inventor
 Both series were replayed on the 7730bbc code with zero preparation calls.
 The current merged-tree parser identity would be \texttt{inventory=3} with bounded fallback limits. It was neither used nor relabelled for either series.
 Parser identities, manifest hashes, configuration file hashes, run identifiers and usage records are stored with the run artifacts.
+
+\begin{sloppypar}
+The three R5 runs are \texttt{c-go-7730bbc-200-r5}, \texttt{hybrid-go-7730bbc-200-r5} and \texttt{b-go-7730bbc-200-r5}.
+They ran on 20 December 2026 UTC in the windows 02:30:27--03:00:56 for C, 03:00:59--03:31:48 for Hybrid and 03:31:50--03:55:03 for B.
+The frozen configuration file hashes are:
+{\scriptsize
+\begin{flushleft}
+\texttt{r5-b.yaml}: \texttt{a4e25ce40c9c7a5b24a287bc6d350063684beaab403727cb4c681ceed6287117}\\
+\texttt{r5-hybrid.yaml}: \texttt{4ac88071dc24476fe531bdecdb4a82c6f23ad0f0a9ff2d72bcb8855623921686}\\
+\texttt{r5-c.yaml}: \texttt{9e09a15033e1d41f6a8a5e768380886d6d24ea27303fc2483c8ae0714219ffe0}\\
+\texttt{r5-config-opencode-go-eval.toml}: \texttt{c1f28004ff896f4070b9713e0fc8a978509dcc787d93fddc64c0e2f9ff7643b4}
+\end{flushleft}}
+\end{sloppypar}
 
 Pricing is part of the recorded configuration rather than code.
 The Go profiles deliberately omit token prices because the subscription is flat rate. Go calls therefore preserve reported raw allowance and list fields, while US-dollar cost stays unknown.
