@@ -1,0 +1,106 @@
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{vectorblue}{RGB}{31,95,180}
+\definecolor{purekgred}{RGB}{196,54,54}
+\definecolor{hybridgreen}{RGB}{31,138,76}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=15.2cm,
+  height=6.8cm,
+  xmin=-0.55,
+  xmax=3.55,
+  ymin=0,
+  ymax=100,
+  ytick={0,20,40,60,80,100},
+  yticklabels={0\%,20\%,40\%,60\%,80\%,100\%},
+  xtick={0,1,2,3},
+  xticklabels={Accuracy,F1,Recall@5,Recall@10},
+  ymajorgrids,
+  grid style={draw=black!9},
+  axis line style={draw=black!50},
+  tick style={draw=black!50},
+  axis x line*=bottom,
+  axis y line*=left,
+  tick label style={font=\fontsize{9}{10}\selectfont, text=black!82},
+  xticklabel style={font=\fontsize{9.3}{10}\selectfont, text=black!86, yshift=-1pt},
+  label style={font=\fontsize{10}{12}\selectfont, text=black!88},
+  ylabel={Score (\%)},
+  legend style={
+    at={(0.5,1.15)},
+    anchor=south,
+    legend columns=3,
+    draw=none,
+    fill=none,
+    font=\fontsize{9.2}{10}\selectfont,
+    text=black!86,
+    column sep=1.3em,
+  },
+  legend cell align=left,
+  clip=false,
+]
+
+  % Group headers show the two denominators explicitly.
+  \fill[black!5] (axis cs:-0.48,88) rectangle (axis cs:1.48,96);
+  \fill[black!5] (axis cs:1.52,88) rectangle (axis cs:3.48,96);
+  \node[font=\fontsize{9}{10}\selectfont, text=black!80] at (axis cs:0.5,92)
+    {\textbf{Answer quality} (n = 200)};
+  \node[font=\fontsize{9}{10}\selectfont, text=black!80] at (axis cs:2.5,92)
+    {\textbf{Page recall} (n = 156)};
+
+  % Vector
+  \addplot[
+    ybar,
+    bar width=12.5pt,
+    bar shift=-24pt,
+    fill=vectorblue,
+    draw=none,
+    area legend,
+  ] coordinates {(0,55.95) (1,52.26) (2,66.54) (3,77.07)};
+  \addlegendentry{Vector}
+
+  % Pure KG
+  \addplot[
+    ybar,
+    bar width=12.5pt,
+    bar shift=0pt,
+    fill=purekgred,
+    draw=none,
+    area legend,
+  ] coordinates {(0,49.08) (1,46.78) (2,64.28) (3,72.83)};
+  \addlegendentry{Pure KG}
+
+  % Hybrid
+  \addplot[
+    ybar,
+    bar width=12.5pt,
+    bar shift=24pt,
+    fill=hybridgreen,
+    draw=none,
+    area legend,
+  ] coordinates {(0,52.62) (1,49.64) (2,66.63) (3,75.10)};
+  \addlegendentry{Hybrid}
+
+
+  % Value labels above each bar.
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:-0.2551,57.55) {55.95};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:0.7449,53.86) {52.26};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:1.7449,68.14) {66.54};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:2.7449,78.67) {77.07};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:0,50.68) {49.08};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:1,48.38) {46.78};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:2,65.88) {64.28};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:3,74.43) {72.83};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:0.2551,54.22) {52.62};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:1.2551,51.24) {49.64};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:2.2551,68.23) {66.63};
+  \node[anchor=south, font=\fontsize{7.6}{8.6}\selectfont, text=black!76] at (axis cs:3.2551,76.70) {75.10};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}

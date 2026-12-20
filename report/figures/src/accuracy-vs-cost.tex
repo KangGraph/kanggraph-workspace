@@ -1,0 +1,75 @@
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{vectorblue}{RGB}{31,95,180}
+\definecolor{purekgred}{RGB}{196,54,54}
+\definecolor{hybridgreen}{RGB}{31,138,76}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=15.2cm,
+  height=6.4cm,
+  xmin=0.000565,
+  xmax=0.001005,
+  ymin=47.3,
+  ymax=57.5,
+  xtick={0.0006,0.0007,0.0008,0.0009,0.0010},
+  xticklabels={0.0006,0.0007,0.0008,0.0009,0.0010},
+  ytick={48,50,52,54,56},
+  yticklabels={48,50,52,54,56},
+  scaled x ticks=false,
+  xmajorgrids,
+  ymajorgrids,
+  grid style={draw=black!10},
+  axis line style={draw=black!50},
+  tick style={draw=black!50},
+  axis x line*=bottom,
+  axis y line*=left,
+  tick label style={font=\fontsize{9}{10}\selectfont, text=black!82},
+  label style={font=\fontsize{10}{12}\selectfont, text=black!88},
+  xlabel style={align=center, yshift=-1pt},
+  ylabel style={yshift=1pt},
+  xlabel={Final-pass modeled list-price equivalent (USD per question)\\
+    \fontsize{8}{9}\selectfont Relative list-price proxy with recovery cost, not a billed Go charge},
+  ylabel={Final recovered accuracy (\%)},
+  clip=false,
+]
+  % Vector
+  \addplot[
+    only marks,
+    mark=*,
+    mark size=3.2pt,
+    color=vectorblue,
+  ] coordinates {(0.000618,55.95)};
+  \node[anchor=west, align=left, font=\fontsize{9}{10.5}\selectfont, text=black!82]
+    at (axis cs:0.000642,55.95)
+    {\textcolor{vectorblue}{\textbf{Vector}}\\ $0.000618 \cdot 55.95\%$};
+
+  % Pure KG
+  \addplot[
+    only marks,
+    mark=square*,
+    mark size=3.2pt,
+    color=purekgred,
+  ] coordinates {(0.000958,49.08)};
+  \node[anchor=east, align=right, font=\fontsize{9}{10.5}\selectfont, text=black!82]
+    at (axis cs:0.000945,49.08)
+    {\textcolor{purekgred}{\textbf{Pure KG}}\\ $0.000958 \cdot 49.08\%$};
+
+  % Hybrid
+  \addplot[
+    only marks,
+    mark=triangle*,
+    mark size=3.5pt,
+    color=hybridgreen,
+  ] coordinates {(0.000918,52.62)};
+  \node[anchor=south east, align=right, font=\fontsize{9}{10.5}\selectfont, text=black!82]
+    at (axis cs:0.000906,53.02)
+    {\textcolor{hybridgreen}{\textbf{Hybrid}}\\ $0.000918 \cdot 52.62\%$};
+\end{axis}
+\end{tikzpicture}
+\end{document}

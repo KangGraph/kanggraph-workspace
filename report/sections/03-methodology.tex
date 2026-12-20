@@ -250,10 +250,10 @@ The upload notice states that LlamaParse reports 48-hour retention for uploaded 
 The following scenarios show how users ask questions and open source citations in Document Chat using KG retrieval.
 After consenting to processing and uploading the PDFs, the user waited for the documents to become \texttt{Ready}. Figure~\ref{fig:demo-document-selection} shows document and strategy selection.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\linewidth,height=74mm,keepaspectratio]{figures/demo-document-selection.png}
-  \caption{Document Chat after indexing. The Huawei manual and the full Appota report are selected, and both are ready for KG retrieval.}
+  \includegraphics[width=\linewidth]{figures/demo-document-selection-cropped.pdf}
+  \caption{Document Chat after indexing. Amber outlines mark the selected KG strategy and the ready Huawei manual and full Appota report.}
   \label{fig:demo-document-selection}
 \end{figure}
 
@@ -261,34 +261,33 @@ After consenting to processing and uploading the PDFs, the user waited for the d
 A question about Naive RAG asked how it selects chunks and what reranking does.
 Without page numbers in the question, the application cited page 3 of the RAG survey for semantic-similarity retrieval and page 10 for reranking. The answer named Cohere rerank and bge-raranker-large (Figure~\ref{fig:demo-cross-page}).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\linewidth,height=74mm,keepaspectratio]{figures/demo-cross-page.png}
-  \caption{Cross-page question in a single PDF. The answer cites pages 3 and 10 of the RAG survey for retrieval and reranking.}
+  \includegraphics[width=\linewidth]{figures/demo-cross-page-cropped.pdf}
+  \caption{Cross-page question in one PDF. Outlines mark the question, answer and citations to pages 3 and 10 of the RAG survey.}
   \label{fig:demo-cross-page}
 \end{figure}
 
-\clearpage
 \paragraph{Text evidence from two PDFs.}
 The user asked which component generates the answer in the RAG survey and what structured knowledge source KaLMA uses.
 The application identified the LLM and the knowledge graph, with citations to the survey on page 10 and KaLMA on page 1 (Figure~\ref{fig:demo-cross-document-text}).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\linewidth,height=74mm,keepaspectratio]{figures/demo-cross-document-text.png}
-  \caption{Cross-document question using text evidence. The answer cites the RAG survey for the role of the LLM and KaLMA for the use of a knowledge graph.}
+  \includegraphics[width=\linewidth]{figures/demo-cross-document-text-cropped.pdf}
+  \caption{Cross-document text question. Outlines mark the question, answer and citations to the RAG survey and KaLMA.}
   \label{fig:demo-cross-document-text}
 \end{figure}
 
 \paragraph{Text and chart evidence from two PDFs.}
 The user selected the Huawei Watch manual and a one-page excerpt from the Appota report.
 The question asked which platform does not support replying to messages from the watch and what percentage the report's developer mindshare chart shows for that platform.
-The application answered iOS and 33.4\%. It cited the manual on page 25 and the chart on page 1 of the excerpt, taken from page 9 of the full Appota report. Both source previews opened in the app (Figure~\ref{fig:demo-cross-document-chart}).
+The application answered iOS and 33.4\%. It cited the manual on page 25 and the chart on page 1 of the excerpt, taken from page 9 of the full Appota report (Figure~\ref{fig:demo-cross-document-chart}).
 
-\begin{figure}[H]
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.94\linewidth,height=74mm,keepaspectratio]{figures/demo-cross-document-chart.png}
-  \caption{Cross-document question combining text and a chart. The manual identifies iOS, and the one-page Appota excerpt gives the value of 33.4\%.}
+  \includegraphics[width=\linewidth]{figures/demo-cross-document-chart-cropped.pdf}
+  \caption{Cross-document question combining text and a chart. The answer identifies iOS and 33.4\%. Outlines mark the question, answer and citations to the manual and Appota chart.}
   \label{fig:demo-cross-document-chart}
 \end{figure}
 

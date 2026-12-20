@@ -1,0 +1,115 @@
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\usetikzlibrary{calc}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{vectorblue}{RGB}{31,95,180}
+\definecolor{purekgred}{RGB}{196,54,54}
+\definecolor{hybridgreen}{RGB}{31,138,76}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.8cm},
+  width=7.45cm,
+  height=6.3cm,
+  xmin=0,
+  xmax=104,
+  ymin=-0.55,
+  ymax=2.75,
+  xtick={0,20,40,60,80,100},
+  xticklabels={0,20,40,60,80,100},
+  xmajorgrids,
+  grid style={draw=black!9},
+  axis line style={draw=black!50},
+  tick style={draw=black!50},
+  axis x line*=bottom,
+  axis y line*=left,
+  tick label style={font=\fontsize{8.6}{10}\selectfont, text=black!82},
+  label style={font=\fontsize{9.2}{11}\selectfont, text=black!88},
+  title style={font=\fontsize{10}{12}\selectfont, text=black!90, yshift=-1pt},
+  clip=false,
+]
+
+% (a) Evidence coverage
+\nextgroupplot[
+  title={\textbf{(a) Evidence coverage}},
+  ytick={0,1,2},
+  yticklabels={{Gold pages\\(of 60)},{Both hops\\(of 29)},{Needed PDFs\\(of 63)}},
+  yticklabel style={align=right, font=\fontsize{8.4}{9.2}\selectfont, text=black!82},
+  xlabel={Coverage (\%)},
+  xlabel style={yshift=-1pt},
+  x tick label style={font=\fontsize{8.6}{10}\selectfont},
+]
+  % Needed PDFs: Vector 51/63, Pure KG 59/63, Hybrid 60/63
+  \fill[vectorblue] (axis cs:0,2.16) rectangle (axis cs:80.952,2.38);
+  \fill[purekgred] (axis cs:0,1.89) rectangle (axis cs:93.651,2.11);
+  \fill[hybridgreen] (axis cs:0,1.62) rectangle (axis cs:95.238,1.84);
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:82.2,2.27) {51/63};
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:94.8,2.00) {59/63};
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:96.4,1.73) {60/63};
+
+  % Both hops: Vector 17/29, Pure KG 17/29, Hybrid 21/29
+  \fill[vectorblue] (axis cs:0,1.16) rectangle (axis cs:58.621,1.38);
+  \fill[purekgred] (axis cs:0,0.89) rectangle (axis cs:58.621,1.11);
+  \fill[hybridgreen] (axis cs:0,0.62) rectangle (axis cs:72.414,0.84);
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:59.8,1.27) {17/29};
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:59.8,1.00) {17/29};
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:73.6,0.73) {21/29};
+
+  % Gold pages: Vector 46/60, Pure KG 46/60, Hybrid 49/60
+  \fill[vectorblue] (axis cs:0,0.16) rectangle (axis cs:76.667,0.38);
+  \fill[purekgred] (axis cs:0,-0.11) rectangle (axis cs:76.667,0.11);
+  \fill[hybridgreen] (axis cs:0,-0.38) rectangle (axis cs:81.667,-0.16);
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:77.8,0.27) {46/60};
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:77.8,0.00) {46/60};
+  \node[anchor=west, font=\fontsize{7.4}{8.4}\selectfont, text=black!78]
+    at (axis cs:82.8,-0.27) {49/60};
+
+% (b) Answer accuracy
+\nextgroupplot[
+  title={\textbf{(b) Answer accuracy}},
+  ytick={0,1,2},
+  yticklabels={Hybrid,Pure KG,Vector},
+  yticklabel style={font=\fontsize{9.3}{10}\selectfont, text=black!86},
+  xlabel={Accuracy (\%)},
+  xlabel style={yshift=-1pt},
+  x tick label style={font=\fontsize{8.6}{10}\selectfont},
+]
+  % Vector 54.96, Pure KG 51.72, Hybrid 55.17
+  \fill[vectorblue] (axis cs:0,1.82) rectangle (axis cs:54.96,2.18);
+  \fill[purekgred] (axis cs:0,0.82) rectangle (axis cs:51.72,1.18);
+  \fill[hybridgreen] (axis cs:0,-0.18) rectangle (axis cs:55.17,0.18);
+  \node[anchor=west, font=\fontsize{8.6}{9.6}\selectfont, text=black!80]
+    at (axis cs:56.5,2.00) {54.96\%};
+  \node[anchor=west, font=\fontsize{8.6}{9.6}\selectfont, text=black!80]
+    at (axis cs:53.2,1.00) {51.72\%};
+  \node[anchor=west, font=\fontsize{8.6}{9.6}\selectfont, text=black!80]
+    at (axis cs:56.7,0.00) {55.17\%};
+  \node[anchor=west, font=\fontsize{8}{9}\selectfont, text=black!60]
+    at (axis cs:42,2.48) {Vector--Hybrid gap: 0.22 pp};
+
+\end{groupplot}
+
+% Shared legend below both panels.
+\coordinate (legendcenter) at ($(group c1r1.south)!0.5!(group c2r1.south)+(0,-1.15cm)$);
+\node[anchor=north, font=\fontsize{9}{10}\selectfont, text=black!84] (legend) at (legendcenter) {%
+  \tikz[baseline=-0.55ex]{\fill[vectorblue] (0,0) rectangle (0.34cm,0.18cm);}\;Vector
+  \hspace{1.2em}%
+  \tikz[baseline=-0.55ex]{\fill[purekgred] (0,0) rectangle (0.34cm,0.18cm);}\;Pure KG
+  \hspace{1.2em}%
+  \tikz[baseline=-0.55ex]{\fill[hybridgreen] (0,0) rectangle (0.34cm,0.18cm);}\;Hybrid};
+
+\end{tikzpicture}
+\end{document}
