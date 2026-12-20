@@ -34,7 +34,7 @@ Recall@10 equals full delivered page recall because R5 delivers at most 10 pages
   \end{tabular}
 \end{table}
 
-B leads on accuracy (55.95\%), F1 (52.26\%), full credit (108/200), recall@1 (34.88\% against 32.15\% for Hybrid) and recall@10 (77.07\% against 75.10\%).
+Figure~\ref{fig:r5-metrics} shows the recovered metrics, with accuracy and F1 over 200 questions and recall over the 156 questions with valid gold pages. B leads on accuracy (55.95\%), F1 (52.26\%), full credit (108/200), recall@1 (34.88\% against 32.15\% for Hybrid) and recall@10 (77.07\% against 75.10\%).
 Hybrid is second on accuracy and F1 and edges B on recall@3 (56.77\% against 56.17\%) and recall@5 (66.63\% against 66.54\%, 0.09 percentage points).
 C is lowest on accuracy (49.08\%), F1 (46.78\%) and recall@10 (72.83\%).
 C beats B on 13 of 200 questions, ties on 159 and loses on 28.
@@ -46,6 +46,13 @@ For RQ1, pure graph retrieval does not beat vector retrieval on this benchmark a
 For RQ2, Hybrid scored higher than C on every metric in Table~\ref{tab:overall} but fell short of B on accuracy and F1.
 These differences are descriptive: each method ran once on one answer model and no significance test is applied.
 The methods also differ in image access and question analysis, so the table does not isolate the effect of the graph.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/r5-metrics.pdf}
+  \caption{Final recovered R5 metrics for Vector, Pure KG and Hybrid. Accuracy and F1 cover 200 questions. Recall@5 and recall@10 cover the 156 questions with valid gold pages.}
+  \label{fig:r5-metrics}
+\end{figure}
 
 \section{Evidence types and page span}
 \label{sec:breakdown}
@@ -209,23 +216,22 @@ Mean total latency is 6.91 seconds for B, 9.09 seconds for Hybrid and 9.02 secon
 At total p50, B is about 2.25 seconds faster than C and about 2.16 seconds faster than Hybrid.
 Hybrid and C have similar latency and both retrieve through the graph and send images to the answer model.
 
-\begin{figure}[htbp]
+Figures~\ref{fig:acc-cost} and~\ref{fig:acc-latency} place accuracy against modeled cost and total latency.
+Vector had the lowest modeled cost and median latency. Hybrid and Pure KG had similar costs and median latencies, but Hybrid scored 3.54 percentage points higher on accuracy.
+
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.86\linewidth]{figures/accuracy-vs-cost.pdf}
-  \caption{Accuracy against modeled list-price equivalent per question. Accuracy is the final recovered pass. Cost is the final-pass modeled list-price equivalent and includes supplemental recovery raw list cost. Values are relative estimates, not billed Go cost.}
+  \includegraphics[width=\linewidth]{figures/accuracy-vs-cost.pdf}
+  \caption{Final recovered accuracy against the final-pass modeled list-price equivalent per question. Values are relative list-price estimates with supplemental recovery list cost, not billed OpenCode Go charges.}
   \label{fig:acc-cost}
 \end{figure}
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.86\linewidth]{figures/accuracy-vs-latency.pdf}
-  \caption{Accuracy against total latency per question. The marker is p50 and the line reaches p95. Accuracy is the final recovered pass. Latency covers the original 200-question runs and excludes the 24 supplemental recovery requests.}
+  \includegraphics[width=\linewidth]{figures/accuracy-vs-latency.pdf}
+  \caption{Final recovered accuracy against total latency from the original 200-question runs. Points mark p50 and whiskers end at p95. Latency excludes the 24 supplemental evaluator requests.}
   \label{fig:acc-latency}
 \end{figure}
-
-Figures~\ref{fig:acc-cost} and~\ref{fig:acc-latency} place accuracy against modeled cost and total latency.
-B lies at lower modeled cost and lower latency than both graph methods.
-Hybrid and C lie close together on both axes, with Hybrid slightly more accurate.
 
 \section{Competency questions}
 \label{sec:competency-results}
@@ -346,10 +352,19 @@ C and Hybrid both answered \texttt{mmqa-20} correctly, so removing it lowers the
   \end{tabular}
 \end{table}
 
-In the matched-29 view, B has accuracy 54.96\% and F1 69.29\%, Hybrid has 55.17\% and 69.57\%, and C has 51.72\% and 66.67\%.
-The matched Hybrid and Vector accuracy values differ by 0.22 percentage points.
-Hybrid completes both hops on 21 of 29 questions, Vector completes them on 17 of 29, and C completes them on 17 of 29 in the matched view and 18 of 30 in the original view.
+In the matched-29 view, Vector has accuracy 54.96\% and F1 69.29\%, Hybrid has 55.17\% and 69.57\%, and Pure KG has 51.72\% and 66.67\%.
+The unrounded accuracy scores differ by 0.22 percentage points.
+Hybrid completes both hops on 21 of 29 questions, while Vector and Pure KG complete them on 17 of 29.
+Pure KG completes both hops on 18 of 30 in the original view.
+Figure~\ref{fig:multihop-matched} shows matched-29 evidence coverage beside the close accuracy values.
 The matched difference is descriptive and no significance or causal claim is made.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/multihop-matched29.pdf}
+  \caption{Matched-29 cross-document evidence coverage and answer accuracy for Vector, Pure KG and Hybrid. Coverage labels give counts from Table~\ref{tab:multihop}. Vector and Hybrid are nearly tied in accuracy. All values are matched-29 and exclude the interrupted \texttt{mmqa-20} row.}
+  \label{fig:multihop-matched}
+\end{figure}
 
 Preparation replayed historical frozen artifacts with zero preparation calls.
 The frozen audit preserves 170 extraction skips across 46 of 64 PDFs, or 170 of 1{,}920 units: 166 units exceeded the 24-entity cap and 4 had invalid JSON.

@@ -1,0 +1,82 @@
+\documentclass[border=0pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\definecolor{vectorblue}{RGB}{31,95,180}
+\definecolor{purekgred}{RGB}{196,54,54}
+\definecolor{hybridgreen}{RGB}{31,138,76}
+
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=15.2cm,
+  height=6.4cm,
+  xmin=5.5,
+  xmax=15.0,
+  ymin=47.3,
+  ymax=57.5,
+  xtick={6,8,10,12,14},
+  xticklabels={6,8,10,12,14},
+  ytick={48,50,52,54,56},
+  yticklabels={48,50,52,54,56},
+  xmajorgrids,
+  ymajorgrids,
+  grid style={draw=black!10},
+  axis line style={draw=black!50},
+  tick style={draw=black!50},
+  axis x line*=bottom,
+  axis y line*=left,
+  tick label style={font=\fontsize{9}{10}\selectfont, text=black!82},
+  label style={font=\fontsize{10}{12}\selectfont, text=black!88},
+  xlabel style={align=center, yshift=-1pt},
+  ylabel style={yshift=1pt},
+  xlabel={Original-run total latency per question (seconds, p50 to p95)\\
+    \fontsize{8}{9}\selectfont Accuracy from the final recovered pass. Supplemental recovery excluded.},
+  ylabel={Final recovered accuracy (\%)},
+  clip=false,
+]
+
+  % Vector: p50 6.343 s, p95 11.469 s
+  \draw[vectorblue, line width=1.3pt] (axis cs:6.343,55.95) -- (axis cs:11.469,55.95);
+  \draw[vectorblue, line width=1.3pt] (axis cs:11.469,55.60) -- (axis cs:11.469,56.30);
+  \addplot[only marks, mark=*, mark size=3.2pt, color=vectorblue]
+    coordinates {(6.343,55.95)};
+  \node[anchor=south west, align=left, font=\fontsize{9}{10}\selectfont, text=black!82]
+    at (axis cs:6.343,56.25)
+    {\textcolor{vectorblue}{\textbf{Vector}} $55.95\%$};
+  \node[anchor=north, font=\fontsize{8}{9}\selectfont, text=black!65]
+    at (axis cs:6.343,55.58) {p50 6.34 s};
+  \node[anchor=south, font=\fontsize{8}{9}\selectfont, text=black!65]
+    at (axis cs:11.469,56.45) {p95 11.47 s};
+
+  % Pure KG: p50 8.595 s, p95 14.202 s
+  \draw[purekgred, line width=1.3pt] (axis cs:8.595,49.08) -- (axis cs:14.202,49.08);
+  \draw[purekgred, line width=1.3pt] (axis cs:14.202,48.73) -- (axis cs:14.202,49.43);
+  \addplot[only marks, mark=square*, mark size=3.1pt, color=purekgred]
+    coordinates {(8.595,49.08)};
+  \node[anchor=south west, align=left, font=\fontsize{9}{10}\selectfont, text=black!82]
+    at (axis cs:8.595,49.38)
+    {\textcolor{purekgred}{\textbf{Pure KG}} $49.08\%$};
+  \node[anchor=north, font=\fontsize{8}{9}\selectfont, text=black!65]
+    at (axis cs:8.595,48.71) {p50 8.59 s};
+  \node[anchor=south east, font=\fontsize{8}{9}\selectfont, text=black!65]
+    at (axis cs:14.202,49.58) {p95 14.20 s};
+
+  % Hybrid: p50 8.507 s, p95 13.796 s
+  \draw[hybridgreen, line width=1.3pt] (axis cs:8.507,52.62) -- (axis cs:13.796,52.62);
+  \draw[hybridgreen, line width=1.3pt] (axis cs:13.796,52.27) -- (axis cs:13.796,52.97);
+  \addplot[only marks, mark=triangle*, mark size=3.5pt, color=hybridgreen]
+    coordinates {(8.507,52.62)};
+  \node[anchor=south west, align=left, font=\fontsize{9}{10}\selectfont, text=black!82]
+    at (axis cs:8.507,52.92)
+    {\textcolor{hybridgreen}{\textbf{Hybrid}} $52.62\%$};
+  \node[anchor=north, font=\fontsize{8}{9}\selectfont, text=black!65]
+    at (axis cs:8.507,52.25) {p50 8.51 s};
+  \node[anchor=south east, font=\fontsize{8}{9}\selectfont, text=black!65]
+    at (axis cs:13.796,53.12) {p95 13.80 s};
+
+\end{axis}
+\end{tikzpicture}
+\end{document}
