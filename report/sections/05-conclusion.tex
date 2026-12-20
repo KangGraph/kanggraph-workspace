@@ -1,4 +1,34 @@
 \chapter{Conclusion}
 \label{ch:conclusion}
 
-\placeholder{A short answer to each of the three research questions, drawn from Chapter~\ref{ch:results}, followed by future work. No new results here.}
+\paragraph{RQ1.}
+Vector retrieval outperformed pure graph retrieval on the 200 single-document questions.
+Accuracy was 55.95\% for vector retrieval and 49.08\% for graph retrieval, with F1 scores of 52.26\% and 46.78\% respectively (Table~\ref{tab:overall}).
+Vector retrieval also covered more gold pages at rank 10, with recall of 77.07\% versus 72.83\% over 156 eligible questions.
+The answer scores include 22 saved responses across the three methods that required a second scoring pass.
+The evaluator scored the original answers without repeating retrieval or generation.
+
+\paragraph{RQ2.}
+Hybrid retrieved more cross-document evidence without a clear advantage in answer accuracy.
+On single documents, its accuracy of 52.62\% fell between the other two methods.
+On the 30 cross-document questions, an interrupted vector request scored zero.
+Excluding that question for all methods leaves 29 matched questions (Table~\ref{tab:multihop}).
+Hybrid retrieved pages for both hops on 21 questions, compared with 17 each for vector and pure graph retrieval.
+Yet the two methods reached nearly identical accuracy, 55.17\% and 54.96\% respectively.
+The small sample and differences in image access and question analysis limit what we can attribute to graph expansion alone.
+
+\paragraph{RQ3.}
+Vector retrieval used the fewest recorded tokens per question and had the lowest median latency in the original single-document runs (Tables~\ref{tab:query-cost} and~\ref{tab:latency}).
+It used 4{,}349 tokens and took 6.34~s, compared with 6{,}324 tokens and 8.51~s for Hybrid and 6{,}476 tokens and 8.59~s for graph retrieval.
+Pure graph retrieval avoided query embeddings but made 200 additional calls to analyse questions.
+
+The final runs reused existing indexes.
+The earlier selective rebuild took 45 minutes and 36 seconds for 100 documents, including 1{,}131 graph-extraction calls (Table~\ref{tab:indexing}).
+This measures incremental work, not the cost of building an index from scratch.
+Both graph methods had higher estimated preparation and query costs than vector retrieval, so the modelled costs never broke even.
+The flat-rate subscription does not establish a billed price per question.
+
+\section*{Future work}
+A larger cross-document study could test when retrieving both evidence pages changes the answer.
+It should hold image access and question analysis constant, then compare answers with and without graph expansion on the same questions.
+Repeated runs with more than one answer model would help distinguish stable differences from variation in generation and scoring.
