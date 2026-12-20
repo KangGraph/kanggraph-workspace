@@ -36,7 +36,8 @@
 \placeholder{A summary of the problem, the method, the main results and the conclusion. Written last.}
 \end{abstract}
 
-\tableofcontents
+% Slightly tighter lines keep the contents, appendix entry included, on one page.
+{\linespread{0.95}\selectfont\tableofcontents\par}
 \clearpage
 \pagenumbering{arabic}
 
@@ -48,5 +49,8 @@
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
+
+\appendix
+\input{sections/appendix-task-distribution}
 
 \end{document}
