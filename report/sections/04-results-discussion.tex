@@ -25,7 +25,7 @@ Table~\ref{tab:overall} reports answer accuracy, F1, full credit and page recall
   \end{tabular}
 \end{table}
 
-Vector retrieval leads on accuracy, F1, full credit, recall@1 and recall@10 (Figure~\ref{fig:r5-metrics}).
+Vector retrieval leads on accuracy, F1, full credit, recall@1 and recall@10 (Table~\ref{tab:overall} and Figure~\ref{fig:r5-metrics}).
 Hybrid is second on accuracy and F1 and is slightly ahead of B on recall@3 and recall@5.
 C is lowest on every metric. It beats B on 13 of 200 questions, ties on 159 and loses on 28.
 
@@ -266,7 +266,6 @@ All three scored 0 and have a final ``Not answerable'' prediction, with no gold 
 The reference answer is 4.
 Hybrid's final label is a supplemental evaluator-recovery output: its original extraction failed and its retrieval was unchanged.
 The parsed inventory for gold page 2 has empty markdown and no blocks.
-OCR is off in the benchmark parser, so the page left no text or block for any retriever to rank.
 The failure is in index coverage for a layout-only page.
 
 \paragraph{Case where all methods fail despite full page recall, single-page text question.}
@@ -323,7 +322,7 @@ The set is small and curated, each method ran once, and prior repeats on this se
 \section{Limitations}
 \label{sec:limitations}
 
-The results cover 200 questions over 100 PDFs from one benchmark, with one run per method, one answer model and one answer extractor.
+The main results cover 200 questions over 100 PDFs from one benchmark, with one run per method, one answer model and one answer extractor.
 Small gaps are therefore not stable estimates.
 Answers vary between runs even at temperature 0, and the provider reports model aliases without a dated build, so the version behind an alias can change.
 The ranking may also not hold under another answer model.
