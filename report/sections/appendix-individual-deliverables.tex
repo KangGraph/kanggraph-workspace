@@ -56,20 +56,62 @@ I now want to see which passages reached the model and how it used them in its a
 \subsection*{Generative AI use}
 I used GPT-6.3 Astra in Pi to coordinate the work. It delegated tasks to DeepSeek V4.1 Flash through OpenCode Go.
 The agents helped run the benchmarks, check the scores, draft and edit the report, and prepare this reflection and prompting log.
-The first two entries quote the opening of each prompt. The third gives the full prompt.
+The log preserves my original wording. I marked shortened prompts as excerpts. All dates are in 2026.
 
 \begin{footnotesize}
-\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.49\linewidth}>{\raggedright\arraybackslash}X@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.47\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}@{}}
   \toprule
-  Prompt & How the output was used \\
+  Date (WIB) & Original prompt & How the output was used \\
   \midrule
-  ``ship grill me be and fe want to implement my own chatbot from these templates:'' & I used the Vercel AI SDK chatbot as a starting point. The agents helped me adapt it to a separate frontend and backend with a local PostgreSQL database. \\
-  \addlinespace
-  ``ship RAG, BE, and FE with dedicated private RAG storage, a PDF processing and retention notice, and conservative upload limits.'' & The agents helped me connect the chatbot to the retrieval worker, keep uploaded documents private and explain the upload limits and retention policy to users. \\
-  \addlinespace
-  ``also could u delegate work to do the final run of oue multi hop 30 questions each? it's linked with issue KAN-41 and KAN-43. the dataset is on the kaggle'' & The agents ran all three methods on the same 30 questions. The report includes the interrupted vector request and a separate comparison of the 29 questions all methods completed. \\
+  \endhead
   \bottomrule
-\end{tabularx}
+  \endfoot
+  24 Nov & ``on fe repo, pls init nextjs and for the be repo, init nestjs'' & I started with separate Next.js and NestJS projects for the web interface and API. \\
+  \addlinespace
+  24 Nov & ``ship grill me be and fe want to implement my own chatbot from these templates:'' \emph{(excerpt)} & I used the Vercel AI SDK chatbot as a starting point. The agents helped me adapt it to a separate frontend and backend with a local PostgreSQL database. \\
+  \addlinespace
+  24 Nov & ``ship deployment CD workflow every push on main. Use flyctl for the deployment and for the database we can use neon they also support files too right. Both cli flyctl and neon cli exist in the system'' & I used the workflow to deploy the application to Fly.io on pushes to main, with Neon for PostgreSQL. \\
+  \addlinespace
+  6 Dec & ``ship RAG, BE, and FE for KAN-29, KAN-27, and KAN-26. Add a frontend toggle for document RAG; when off, use regular chat. Orchestrate separate GPT‑6 Luna xhigh workers for RAG, BE, and FE.'' \emph{(excerpt)} & I used the toggle to separate ordinary chat from questions that needed document retrieval. \\
+  \addlinespace
+  7 Dec & ``ship RAG, BE, and FE with dedicated private RAG storage, a PDF processing and retention notice, and conservative upload limits.'' \emph{(excerpt)} & The agents helped me connect the chatbot to the retrieval worker, keep uploaded documents private and explain the upload limits and retention policy to users. \\
+  \addlinespace
+  8 Dec & ``ship KAN-30 in rag with an Orca Luna 6.0 xhigh worker. Use the current service for GLM 5.3 Flash and the existing Neon bucket for a synthetic test.'' & I used a synthetic example to check the model service and storage before integrating them. \\
+  \addlinespace
+  9 Dec & ``yes, pls do your recommendation. we dont need the bge-m3 fallback since the embeddinggemma 2 works'' & Once the embedding test worked, I kept EmbeddingGemma 2 without adding a second model as a fallback. \\
+  \addlinespace
+  10 Dec & ``i wonder if changing docling into llamaparser will be effective?'' & I used the comparison to consider whether switching PDF parsers would improve document processing. \\
+  \addlinespace
+  10 Dec & ``i always wonder if this settings enough for captioning?'' \emph{(excerpt)} & I reviewed whether low reasoning effort, temperature zero and a 4,096-token limit left enough room to describe figures. \\
+  \addlinespace
+  10 Dec & ``if it's only 6.6 cap/min does that mean 8 or 12 will be better?'' & I used the measured rate of 6.6 captions per minute to ask whether running 8 or 12 requests at once would help. \\
+  \addlinespace
+  11 Dec & ``is it possible to attach another file/document that show which question is fail and which success, like the answer and expecation stuff?'' & I used the per-question reports to compare generated answers with reference answers and inspect individual failures. \\
+  \addlinespace
+  17 Dec & ``i think we need new issue for this, cuz there's no issue about running and making report for hybrid'' & I tracked the Hybrid run and its report separately from the implementation work. \\
+  \addlinespace
+  17 Dec & ``i want to increase the overall quality of our KG, current one which is based on K4 (KAN-16) comment is still bad, could u delegate that work?'' & I used the earlier graph results to direct the investigation toward retrieval errors. \\
+  \addlinespace
+  17 Dec & ``before we merge, let's delegate work to compare Scallss work (see their opening pr) it's also about fixing our KG, i want the compare the full matrics on 20 question and our recall and see which one is worth to use.'' & I used a 20-question comparison to weigh the two graph retrieval changes before merging. I looked at recall alongside answer scores. \\
+  \addlinespace
+  17 Dec & ``pls do fix the pricing and validate the reporting pipeline'' & I checked how the reports converted token counts into estimated costs. The estimates were not invoices. \\
+  \addlinespace
+  18 Dec & ``oh yeah, does our current one support multiple pdf at once? i also consider to removing the 10 page limit and change into 5mb limit pdf instead'' & I used the review to define how users could upload several PDFs and which limits the application should enforce. \\
+  \addlinespace
+  18 Dec & ``pls merge them and do the deployment. After that verify production that 2+ pdf can be processed and the retrieval is not bugged. You can use the paid run'' & I asked for a production check that covered both processing multiple PDFs and retrieving evidence from them. \\
+  \addlinespace
+  19 Dec & ``on our KG, do we support multi doc entity linking'' & I checked how the graph connected mentions of the same entity across PDFs. \\
+  \addlinespace
+  20 Dec & ``do we need to implement P2 or P3 too? or is it too much and P0-P1 is enough?'' & I kept the OCR and table fixes and deferred changes to ranking and the decision to abstain. \\
+  \addlinespace
+  20 Dec & ``pls do as ur recommendation, delegate the work. Also why not check 10 chunk too?'' & I compared how much evidence reached the model with 5, 8 and 10 retrieved chunks. \\
+  \addlinespace
+  20 Dec & ``should we testing char budget too?'' & I compared context limits of 12,000, 18,000 and 24,000 characters. I chose 10 chunks and 24,000 characters for the final benchmark. \\
+  \addlinespace
+  20 Dec & ``after your run, could we do the report like the one we did on vector linear? let's do on another issue (KAN-35 and KAN-24) and renew the vector report one. The report must be the same strcuture as the vector one.'' \emph{(excerpt)} & I used the same sections and tables for all three methods so readers could compare the scores and individual answers. \\
+  \addlinespace
+  20 Dec & ``also could u delegate work to do the final run of oue multi hop 30 questions each? it's linked with issue KAN-41 and KAN-43. the dataset is on the kaggle'' & The agents ran all three methods on the same 30 questions. The report includes the interrupted vector request and a separate comparison of the 29 questions all methods completed. \\
+\end{longtable}
 \end{footnotesize}
 
 \clearpage
