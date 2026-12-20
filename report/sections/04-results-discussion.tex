@@ -1,22 +1,13 @@
 \chapter{Results and Discussion}
 \label{ch:results}
 
-This chapter reports the R5 evaluation of vector retrieval (B), hybrid retrieval (Hybrid) and pure graph retrieval (C) on a frozen 200-question subset of MMLongBench-Doc \citep{ma2024mmlongbench}.
-All three methods use the same parser, captions, answer model and prompt.
-Unless stated otherwise, the numbers below come from the final recovered scoring pass, which has 600 completed rows (200 per method) and no failures.
-The original runs had 6 failures for C, 6 for Hybrid and 10 for B.
-A supplemental evaluator-only recovery re-scored those 22 rows from saved answer text with 24 evaluator requests.
-It changed only the scores and extracted predictions of those rows, while retrieved pages and saved model responses were unchanged.
+This chapter reports the R5 runs of vector retrieval (B), hybrid retrieval (Hybrid) and pure graph retrieval (C) on the 200-question sample of MMLongBench-Doc \citep{ma2024mmlongbench}, followed by the competency questions, failure cases and the cross-document set.
+Unless stated otherwise, the numbers come from the recovered scoring pass described in Section~\ref{sec:setup}, in which all 600 rows completed.
 
 \section{Overall comparison}
 \label{sec:overall}
 
 Table~\ref{tab:overall} reports answer accuracy, F1, full credit and page recall for the three methods.
-Accuracy is the mean rule score over all 200 questions and includes partial credit and correct abstentions on unanswerable questions.
-It is not the full-credit rate.
-Page recall uses post-budget unique retrieved pages rather than cited pages, over the 156 questions with valid gold pages.
-The other 44 questions are 41 unanswerable, 1 with invalid evidence and 2 with missing evidence pages.
-Recall@10 equals full delivered page recall because R5 delivers at most 10 pages.
 
 \begin{table}[htbp]
   \centering
@@ -34,18 +25,15 @@ Recall@10 equals full delivered page recall because R5 delivers at most 10 pages
   \end{tabular}
 \end{table}
 
-Figure~\ref{fig:r5-metrics} shows the recovered metrics, with accuracy and F1 over 200 questions and recall over the 156 questions with valid gold pages. B leads on accuracy (55.95\%), F1 (52.26\%), full credit (108/200), recall@1 (34.88\% against 32.15\% for Hybrid) and recall@10 (77.07\% against 75.10\%).
-Hybrid is second on accuracy and F1 and edges B on recall@3 (56.77\% against 56.17\%) and recall@5 (66.63\% against 66.54\%, 0.09 percentage points).
-C is lowest on accuracy (49.08\%), F1 (46.78\%) and recall@10 (72.83\%).
-C beats B on 13 of 200 questions, ties on 159 and loses on 28.
+Vector retrieval leads on accuracy, F1, full credit, recall@1 and recall@10 (Figure~\ref{fig:r5-metrics}).
+Hybrid is second on accuracy and F1 and is slightly ahead of B on recall@3 and recall@5.
+C is lowest on every metric. It beats B on 13 of 200 questions, ties on 159 and loses on 28.
 
 Before recovery, with failed rows at score zero, accuracy was 46.69\% for C, 51.62\% for Hybrid and 52.45\% for B, and F1 was 44.81\%, 47.75\% and 48.16\% in the same order.
-Recovery affected only failed-row scores and extracted predictions and left page recall at the same values.
 
 For RQ1, pure graph retrieval does not beat vector retrieval on this benchmark and setup.
 For RQ2, Hybrid scored higher than C on every metric in Table~\ref{tab:overall} but fell short of B on accuracy and F1.
-These differences are descriptive: each method ran once on one answer model and no significance test is applied.
-The methods also differ in image access and question analysis, so the table does not isolate the effect of the graph.
+These differences are descriptive: each method ran once, no significance test is applied and the methods differ in image access and question analysis (Section~\ref{sec:setup}).
 
 \begin{figure}[H]
   \centering
@@ -58,8 +46,6 @@ The methods also differ in image access and question analysis, so the table does
 \label{sec:breakdown}
 
 Tables~\ref{tab:breakdown-acc} and~\ref{tab:breakdown-recall} split the results by evidence type and by single-page against cross-page questions.
-A question can carry more than one evidence type, so evidence rows overlap and do not sum to 200.
-The accuracy and F1 table uses all questions in each group, while the recall table uses the scored questions for each group and reports that denominator as $n$.
 The 41 unanswerable questions have accuracy 95.12\% for B, 85.37\% for C and 82.93\% for Hybrid, with zero F1 by definition.
 Three questions lack a page-scope label and score 33.33\% accuracy for every method.
 
@@ -105,27 +91,23 @@ Three questions lack a page-scope label and score 33.33\% accuracy for every met
   \end{tabular}
 \end{table}
 
-Charts are the strongest evidence type for B and Hybrid, with accuracy 54.36\% and 60.42\%, and they are also C's highest-accuracy evidence group at 48.48\%.
+All three methods have their highest accuracy on charts.
 Tables are C's weakest at 32.50\% accuracy and 61.54\% recall@5.
 C has higher recall than B on charts and layout at both $k=5$ and $k=10$, and on images at $k=5$, while its accuracy is below B on every evidence type.
 Cross-page questions are harder than single-page questions for all methods.
-B drops from 52.63\% accuracy on single-page questions to 37.19\% on cross-page questions.
-C drops from 50.22\% to 25.70\%, and its recall@5 falls from 75.56\% to 48.90\%.
-Hybrid is between B and C on cross-page accuracy at 32.58\% and recall@5 at 51.43\%.
+The drop is largest for C, whose accuracy falls from 50.22\% to 25.70\% and whose recall@5 falls from 75.56\% to 48.90\%.
+On cross-page questions, Hybrid is between B and C on both accuracy (32.58\%) and recall@5 (51.43\%).
 The graph methods retrieve some visual and structural evidence well, but they turn that evidence into correct answers less often than vector retrieval.
 
 \section{Cost and time}
 \label{sec:cost}
 
-Provider records do not give a total USD cost for R5.
-OpenCode Go is a flat-rate subscription and reports zero cash charge for its calls, with total cost null and marked incomplete.
-The only priced component in the run records is Cloudflare query embedding at \$0.0017 per million input tokens.
-Over 200 questions, that component costs \$0.0000103 for B and for Hybrid, and \$0 for C, which makes no query embedding call.
+The run records price only the Cloudflare query embeddings (Section~\ref{sec:setup}).
+Over 200 questions, these cost \$0.0000103 for B and for Hybrid, and nothing for C, which makes no query embedding call.
 
 Table~\ref{tab:query-cost} reports exact provider-reported calls and tokens for the original runs and modeled list-price equivalents for the original and final passes.
 The modeled values use provider raw list cost for generation, question-analysis and supplemental recovery calls.
 Because the original tracker does not retain raw list cost, the original DeepSeek evaluator component is modeled from token-class rates inferred from the 24 recovery calls: \$0.15 per million uncached input tokens, \$0.003 per million cached input tokens and \$0.60 per million output tokens.
-The resulting values are relative estimates, not bills.
 
 \begin{table}[htbp]
   \centering
@@ -144,18 +126,14 @@ The resulting values are relative estimates, not bills.
   \end{tabular}
 \end{table}
 
-In the final recovered pass, the modeled list-price equivalent is \$0.000618 per question for B, \$0.000918 for Hybrid and \$0.000958 for C.
-Per full-credit row it is \$0.00114, \$0.00185 and \$0.00204.
-The original pass gives \$0.000612, \$0.000914 and \$0.000954 per question and \$0.00121, \$0.00188 and \$0.00212 per full-credit row.
-The numerator and the full-credit denominator therefore come from the same pass in each column: the original pass has 101, 97 and 90 full-credit rows for B, Hybrid and C, while the final pass has 108, 99 and 94.
+In the recovered pass, vector retrieval has the lowest modeled cost both per question and per full-credit answer (Table~\ref{tab:query-cost}).
+Each column divides by the full-credit count of its own pass: 101, 97 and 90 for B, Hybrid and C in the original pass, and 108, 99 and 94 in the recovered pass.
 
-C made 614 Go calls: 200 question-analysis calls, 199 answer calls and 215 original evaluator calls.
-C retrieved no context for one question and abstained without calling the answer model, leaving 199 answer calls.
-Supplemental recovery added 10, 7 and 7 evaluator requests for B, Hybrid and C and recovered all 22 failed rows.
+C retrieved no context for one question and abstained, which leaves it with 199 answer calls.
+Supplemental recovery added 10, 7 and 7 evaluator requests for B, Hybrid and C.
 
-Recorded query tokens per question are 4{,}349 for B, 6{,}324 for Hybrid and 6{,}476 for C, including query embeddings for B and Hybrid.
-Input totals include cached input tokens, and output totals include reasoning tokens.
-C and Hybrid therefore use more recorded tokens and have higher modeled cost per question and higher preparation cost than B.
+Tokens per question include the query embeddings for B and Hybrid. Input totals include cached input tokens, and output totals include reasoning tokens.
+C and Hybrid use more recorded tokens than B, have a higher modeled cost per question and cost more to prepare.
 
 R5 made zero preparation calls and reused frozen R4 artifacts.
 Table~\ref{tab:indexing} reports the R4 selective rebuild that produced those artifacts.
@@ -181,19 +159,14 @@ Of the 100 documents, 32 made new caption or graph calls and 68 were reuse-only 
   \end{tabular}
 \end{table}
 
-The three stage spans sum to 42 minutes 19 seconds, while elapsed time from first to last attempt is 45 minutes 36 seconds.
-The extra 3 minutes 17 seconds are between-stage gaps, not provider call time.
 The cost proxy totals \$0.57115 for 100 documents, or \$0.00571 per document.
 It combines a \$0.0004778 Cloudflare embedding estimate with \$0.57067 of provider list cost from the caption and graph-extraction calls.
-The Go calls report zero cash charge and no marginal USD price, so these amounts are proxies, not charges.
 
-On this modeled basis, extra graph preparation costs about \$0.312 per 100 documents relative to B, and C and Hybrid also have a higher modeled list-price equivalent per question than B.
-With extra preparation and per-question costs both higher than B, no positive break-even question count exists.
-This is not a cash break-even because OpenCode Go is flat-rate and actual USD cost is unknown.
+On this modeled basis, graph preparation costs about \$0.312 more per 100 documents than B, and C and Hybrid also cost more per question.
+With both costs higher than B's, there is no break-even point at any number of questions.
 
-Table~\ref{tab:latency} reports query latency from the original 200-question runs and excludes the 24 supplemental recovery requests.
-Pipeline latency covers retrieval and answer generation, while extraction is the separate answer-extraction call.
-Total latency is pipeline plus extraction.
+Table~\ref{tab:latency} reports query latency for the original runs.
+Pipeline latency covers retrieval and answer generation, extraction is the separate answer-extraction call, and total latency is their sum.
 
 \begin{table}[htbp]
   \centering
@@ -214,10 +187,10 @@ Total latency is pipeline plus extraction.
 
 Mean total latency is 6.91 seconds for B, 9.09 seconds for Hybrid and 9.02 seconds for C.
 At total p50, B is about 2.25 seconds faster than C and about 2.16 seconds faster than Hybrid.
-Hybrid and C have similar latency and both retrieve through the graph and send images to the answer model.
+Hybrid and C, which both retrieve through the graph and send images to the answer model, have similar latency.
 
-Figures~\ref{fig:acc-cost} and~\ref{fig:acc-latency} place accuracy against modeled cost and total latency.
-Vector had the lowest modeled cost and median latency. Hybrid and Pure KG had similar costs and median latencies, but Hybrid scored 3.54 percentage points higher on accuracy.
+Vector retrieval has the lowest modeled cost and median latency (Figures~\ref{fig:acc-cost} and~\ref{fig:acc-latency}).
+Hybrid and C are close on both, but Hybrid is 3.54 percentage points more accurate.
 
 \begin{figure}[H]
   \centering
@@ -236,63 +209,49 @@ Vector had the lowest modeled cost and median latency. Hybrid and Pure KG had si
 \section{Competency questions}
 \label{sec:competency-results}
 
-The five competency queries run as stored, parameterized, read-only SPARQL templates on in-process Oxigraph.
-The replay loaded 11 prepared documents and 127{,}666 triples, materialised 57 same-owner \texttt{kg:sameAs} links in memory, made no model call and wrote nothing.
-The identifiers below are compact evidence identifiers from that replay.
+The replay of the five competency queries loaded 11 prepared documents and 127{,}666 triples into in-process Oxigraph and made no model call.
+Because the frozen graph files predate \texttt{kg:sameAs}, the replay materialised 57 same-owner links in memory and wrote nothing.
+Each template takes an owner and a document scope, plus an entity or, for CQ5, a question.
 
 \begin{sloppypar}
 \textbf{CQ1: visual elements for an entity.}
-Template \texttt{CQ1\_VISUAL\_ELEMENTS} takes an owner, selected documents and an entity.
 For document \texttt{7cb9c5f18f75} and entity \texttt{knowledge graph} it returns \texttt{asset-0001} as a \texttt{kg:Figure} with relation \texttt{depicts} on page 1, chunk \texttt{7cb9c5f18f75-p1-1}.
-The returned row gives a direct evidence link from an entity to a visual asset.
 
 \textbf{CQ2: text references to figures and tables.}
-Template \texttt{CQ2\_SECTION\_REFERENCES} takes an owner, selected documents and an entity.
 For document \texttt{7cb9c5f18f75} and entity \texttt{llama} it returns 22 rows covering both relations.
 Examples include block \texttt{7cb9c5f18f75:block/p6-1} to \texttt{refersToFigure} \texttt{asset-0007} on page 6 and block \texttt{7cb9c5f18f75:block/p6-15} to \texttt{refersToTable} \texttt{asset-0005} on page 6, both in section 16.
-The returned rows show the structural links between prose and table or figure evidence for comparative questions.
 
 \textbf{CQ3: co-occurring entities.}
-Template \texttt{CQ3\_CO\_OCCURRING\_ENTITIES} takes an owner, selected documents and an entity.
 For document \texttt{396a0fadeb4c} and entity \texttt{RAG} it returns 149 co-occurrence rows, 135 from text and 14 from visual evidence.
 Examples include context \texttt{text} with other entity \texttt{2wikimultihopqa} at unit \texttt{396a0fadeb4c:page/13}, and context \texttt{visual} with other entity \texttt{advanced rag} at unit \texttt{396a0fadeb4c:asset/asset-0005} on page 7.
-The returned rows show co-occurrence across prose and captions.
 
 \textbf{CQ4: cross-document evidence.}
-Template \texttt{CQ4\_CROSS\_DOCUMENT\_EVIDENCE} takes an owner, source document, target document and entity.
 For source \texttt{396a0fadeb4c}, target \texttt{7cb9c5f18f75} and entity \texttt{llm}, it returns target entity \texttt{7cb9c5f18f75:entity/llm} with evidence \texttt{asset-0001} as a \texttt{kg:Figure}, role \texttt{depicts\_or\_explains} on page 1, through the materialised \texttt{kg:sameAs} edge.
 All 15 curated cross-document checks found their expected source page, concept, matching concept and target visual asset path.
-The frozen graph files predate \texttt{kg:sameAs}, so the replay materialises links in memory.
-Production retrieval derives same-name links at query time.
 
 \textbf{CQ5: grounded multimodal subgraph.}
-Template \texttt{CQ5\_MULTIMODAL\_SUBGRAPH} takes an owner, selected documents and a question.
 For documents \texttt{396a0fadeb4c} and \texttt{7cb9c5f18f75} and the question ``Which text and figure evidence explains how RAG connects LLM and retrieval?'', selected rows include concept \texttt{llm} to \texttt{7cb9c5f18f75:asset/asset-0001} with \texttt{depicts} on page 1, concept \texttt{llm} to \texttt{396a0fadeb4c:asset/asset-0002} on page 3, and concept \texttt{rag} to \texttt{396a0fadeb4c:asset/asset-0005} on page 7 and \texttt{396a0fadeb4c:page/2} with \texttt{explains} on page 2.
-This query uses deterministic lexical seeds rather than the question-analysis model.
 The examples verify evidence paths and connectivity, not answer accuracy.
 \end{sloppypar}
 
 \section{Error analysis}
 \label{sec:errors}
 
-The cases below come from the final recovered results and the C retrieval traces.
-Page recall uses unique retrieved pages before generation.
-The trace fields show the starting points and context choices of pure C.
+The cases below come from the recovered results and C's retrieval traces.
 
 \paragraph{Case where C wins, single-page image question.}
 C scored 1 and gave the correct count of 8 signals, while B and Hybrid scored 0 and abstained.
 C retrieved gold page 17 within the first five pages and attached original figure crops.
 B placed page 17 at rank 10 and saw a text-only page context.
 C's trace found no anchor seed because the named page exceeded the document length, then seeded 12 figure chunks by keyword and 2 entities by name match, and the retriever cut 21 context candidates to 10.
-Both the higher page rank and access to the original figure crops may have helped C answer correctly.
-This case does not isolate the graph relation from the image access difference.
+The higher page rank and the original figure crops may both have helped, so this case does not show that the graph relation did.
 
 \paragraph{Case where C loses on chunk choice, single-page chart question.}
 C scored 0 and abstained, while Hybrid and B scored 1 and gave the reference value of 16.
 All three retrieved gold page 7.
 C's context contained only a page 7 figure chunk, while B's context also contained a page 7 text chunk.
 C's response mentioned a 29\% share from the figure but not the comparison share, and B read 45\% and answered 16 percentage points.
-Page recall hides a gap in the evidence here. C retrieved page 7, but none of its top 10 chunks contained the passage with the second number.
+Page recall hides this gap: C retrieved page 7, but none of its top 10 chunks contained the passage with the second number.
 
 \paragraph{Case where C loses across pages, image question.}
 C and Hybrid scored 0 and abstained, while B scored 1 and answered 5.
@@ -300,7 +259,7 @@ The gold pages are 21 and 22.
 B retrieved both pages inside the first five pages and cited both.
 C retrieved page 22 but not page 21, so recall@5 was 0 and recall@10 was 0.5.
 C's response described a figure on page 22 with three examples and said another figure was not provided.
-The graph seeds did not bring page 21 into C's 10-chunk context, leaving it without evidence from that page.
+The graph seeds did not bring page 21 into C's 10-chunk context.
 
 \paragraph{Case where all methods fail from missing retrieval, single-page layout question.}
 All three scored 0 and have a final ``Not answerable'' prediction, with no gold page in any method's context.
@@ -308,7 +267,7 @@ The reference answer is 4.
 Hybrid's final label is a supplemental evaluator-recovery output: its original extraction failed and its retrieval was unchanged.
 The parsed inventory for gold page 2 has empty markdown and no blocks.
 OCR is off in the benchmark parser, so the page left no text or block for any retriever to rank.
-This is an index coverage blind spot for a layout-only page, not an answer wording failure.
+The failure is in index coverage for a layout-only page.
 
 \paragraph{Case where all methods fail despite full page recall, single-page text question.}
 B, C and Hybrid all retrieved gold page 6 and all scored 0, while the reference is an eight-item list.
@@ -319,15 +278,10 @@ The retriever found the page. The error likely arose when the answer model forma
 \section{Questions across documents}
 \label{sec:cross-document}
 
-The optional cross-document set contains 30 unique questions built from MultimodalQA \citep{talmor2021multimodalqa} over 64 Wikipedia PDFs and 628 pages.
-Each question searches five PDFs: 25 questions need two PDFs and 5 need three, for 65 needed PDFs in total.
-The gold annotations hold 62 hop-gold pages, 16 questions involve images, and all 30 questions are answerable.
-The three runs hold 90 result rows for these 30 questions, one row per method and question.
+Table~\ref{tab:multihop} reports the optional cross-document set (Section~\ref{sec:dataset}) twice: all 30 questions, and a matched-29 view that excludes \texttt{mmqa-20} from every method.
 B was interrupted during question \texttt{mmqa-20} and resumed once.
-The tracker records that row as failed with score 0 and no retrieved-page list, and it is not a measured retrieval miss.
-The original-30 B document, page and hop counts include the row as zero by convention.
-Protocol pipeline failures report 0 because they count only pipeline-failed events, while the failed result row records the failure.
-Table~\ref{tab:multihop} reports the original 30 questions and a matched-29 view that excludes \texttt{mmqa-20} from all methods.
+The tracker records that row as failed with score 0 and no retrieved pages, so it is not a measured retrieval miss.
+B's original-30 document, page and hop counts include it as zero by convention.
 C and Hybrid both answered \texttt{mmqa-20} correctly, so removing it lowers their accuracy and raises B's.
 
 \begin{table}[htbp]
@@ -352,12 +306,9 @@ C and Hybrid both answered \texttt{mmqa-20} correctly, so removing it lowers the
   \end{tabular}
 \end{table}
 
-In the matched-29 view, Vector has accuracy 54.96\% and F1 69.29\%, Hybrid has 55.17\% and 69.57\%, and Pure KG has 51.72\% and 66.67\%.
-The unrounded accuracy scores differ by 0.22 percentage points.
-Hybrid completes both hops on 21 of 29 questions, while Vector and Pure KG complete them on 17 of 29.
-Pure KG completes both hops on 18 of 30 in the original view.
-Figure~\ref{fig:multihop-matched} shows matched-29 evidence coverage beside the close accuracy values.
-The matched difference is descriptive and no significance or causal claim is made.
+In the matched-29 view, Hybrid and vector retrieval are nearly tied on accuracy, with unrounded scores 0.22 percentage points apart.
+Hybrid completes both hops on 21 of 29 questions, while vector retrieval and C complete them on 17.
+Figure~\ref{fig:multihop-matched} shows evidence coverage beside these accuracy values. The difference is descriptive.
 
 \begin{figure}[H]
   \centering
@@ -366,36 +317,21 @@ The matched difference is descriptive and no significance or causal claim is mad
   \label{fig:multihop-matched}
 \end{figure}
 
-Preparation replayed historical frozen artifacts with zero preparation calls.
-The frozen audit preserves 170 extraction skips across 46 of 64 PDFs, or 170 of 1{,}920 units: 166 units exceeded the 24-entity cap and 4 had invalid JSON.
-The skips were not regenerated or relabeled.
-The harness dataset file has empty gold page fields, so document, page and hop metrics are computed offline from retrieved pages joined to the selection and gold annotations, and harness page recall is null by design.
+The frozen preparation has 170 extraction skips out of 1{,}920 units, across 46 of 64 PDFs: 166 units exceeded the 24-entity cap and 4 had invalid JSON.
 The set is small and curated, each method ran once, and prior repeats on this set show roughly 1 to 2 questions of run-to-run variation.
-The methods also differ in image access and question analysis on this set, as in R5.
 
 \section{Limitations}
 \label{sec:limitations}
 
-The R5 results cover 200 questions from 100 PDFs and 4{,}796 pages of one benchmark, with one run per method.
-Each method uses one answer model (\texttt{glm-5.3-flash}) and one answer extractor (\texttt{deepseek-v4.1-flash}) at temperature 0.
-Run-to-run answer variation and provider routing can move individual scores, so small gaps are not stable estimates.
-The provider reports model aliases without a dated build, and provider versions can change behind an alias.
-Temperature zero reduces sampling but does not make provider responses deterministic.
-One answer model means the ranking may not hold under another model, and no second answer model was run.
+The results cover 200 questions over 100 PDFs from one benchmark, with one run per method, one answer model and one answer extractor.
+Small gaps are therefore not stable estimates.
+Answers vary between runs even at temperature 0, and the provider reports model aliases without a dated build, so the version behind an alias can change.
+The ranking may also not hold under another answer model.
 
-The comparison has known asymmetries.
-B is text-only, while C and Hybrid attach up to three original images to the answer context.
-C makes 200 question-analysis model calls per run, Hybrid uses deterministic question analysis, and B has no analysis stage.
-The course brief defines configuration C as hybrid. Pure graph retrieval is an additional arm, and Hybrid is reported separately.
-The R5 tree is a merged tree that includes other changes, and R5 uses 10 chunks and 24{,}000 characters while R4 used 5 chunks and 12{,}000 characters.
-The benchmark parser uses Docling 2.154.0 with OCR off and a frozen historical inventory, while the application uses LlamaParse.
-Answers are extracted with DeepSeek V4.1 Flash rather than GPT-4o in the MMLongBench-Doc evaluation \citep{ma2024mmlongbench}.
+The methods differ in more than retrieval (Section~\ref{sec:setup}): only C and Hybrid send images, and only C makes a question-analysis call.
+The R5 runs use 10 chunks and 24{,}000 characters where R4 used 5 and 12{,}000, and their merged code includes other changes.
+The benchmark parses PDFs with Docling and a frozen historical inventory, while the application uses LlamaParse.
+Answers are extracted with DeepSeek V4.1 Flash, not the GPT-4o of the original MMLongBench-Doc evaluation \citep{ma2024mmlongbench}.
 
-Actual USD cost is unknown because OpenCode Go is flat-rate and reports zero cash charge for its calls, while only Cloudflare query embeddings carry a dated USD input price.
-The R4 indexing table is a selective rebuild over frozen R3 inventories, not a full parse from scratch, and R5 made zero preparation calls.
-The modeled list-price equivalents are relative indicators, not bills, and mixed model token units prevent a cash break-even claim.
-
-The 22 evaluator failures were re-scored from saved response text with 24 evaluator-only requests, and no answer or retrieval call was regenerated.
-Original failures remain visible in the original-run counts.
-The competency examples come from an 11-document replay and verify evidence paths, not answer accuracy.
-The cross-document set is small and curated, and its harness gold-page fields are empty.
+Actual USD cost is unknown because OpenCode Go is flat-rate, and mixed model token units prevent a cash break-even claim.
+The indexing figures come from a selective rebuild over frozen R3 inventories, not a parse from scratch.

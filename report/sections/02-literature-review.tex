@@ -128,7 +128,6 @@ A graph built by a model can miss what a question needs.
 Only about two thirds of the answer entities appeared in the extracted knowledge graph on two datasets, and retrieval from that graph generally underperformed on question answering \citep{han2026ragvsgraphrag}.
 Methods that passed only graph structure to the model did poorly on most datasets with specific questions, which points to the value of keeping the original text \citep{zhou2025indepth}.
 Graph-based methods also did not consistently outperform a BM25 baseline, possibly because graphs built from local chunks hold incomplete or conflicting links \citep{he2026hvm}.
-The way a graph is built and used therefore affects whether it helps.
 
 Combining graph and dense retrieval is one response to these limits.
 Earlier structure-augmented methods fell considerably below standard RAG on basic factual tasks, and HippoRAG 2 addresses this by tying passages more closely into its graph search \citep{gutierrez2025hipporag2}.

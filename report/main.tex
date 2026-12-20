@@ -45,16 +45,14 @@
 \maketitle
 
 \begin{abstract}
-Does linking evidence in a knowledge graph help answer questions about long, multimodal documents?
+This study asks whether linking evidence in a knowledge graph helps to answer questions about long, multimodal documents.
 We compared vector retrieval, graph retrieval and a hybrid of the two on 200 single-document questions from MMLongBench-Doc \citep{ma2024mmlongbench} and 30 questions spanning multiple PDFs.
 The methods shared an answer model and prompt but differed in image access and question analysis.
 
 Vector retrieval had the highest single-document accuracy (55.95\%) and F1 (52.26\%), with lower median latency than the other two methods.
 Hybrid accuracy was 52.62\% and graph accuracy was 49.08\%.
-These results include 22 saved answers that the evaluator scored in a supplemental pass without regenerating them.
 
-On the cross-document set, an interrupted vector request scored zero.
-Among the 29 questions completed by all three methods, Hybrid retrieved evidence for both hops on 21 questions, compared with 17 for vector retrieval.
+On 29 cross-document questions that all three methods completed, Hybrid retrieved both pieces of evidence for 21 questions, compared with 17 for vector retrieval.
 Hybrid and vector retrieval had nearly identical accuracy (55.17\% versus 54.96\%).
 On this small sample, broader evidence coverage did not produce a clear advantage in answer accuracy.
 \end{abstract}
