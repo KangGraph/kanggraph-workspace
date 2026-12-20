@@ -1,0 +1,37 @@
+I used ChatGPT and Codex to help understand the benchmark, design and outline what was needed, guide me in implementing the evaluation pipeline, assist with coding and integration issues, and prepare the methodology diagrams. I also used AI to organise the prompting log.
+
+\needspace{12\baselineskip}
+\subsubsection*{Codex, terminal agent}
+
+
+\begin{footnotesize}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}@{}}
+    \toprule
+    Date and time & Prompt & Reply \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+30 Nov\newline 13:54 & Try to understand what it is first, make a markdown of plan on how you are going to accomplish this in a separate folder. not inside those three repositories. & Saya akan mempelajari format dataset dan evaluasi resmi MMLongBench-Doc, lalu menyusun rencana implementasi dalam file Markdown di folder terpisah dari ketiga repository. \ldots \\
+\addlinespace
+1 Dec\newline 01:40 & and for the metric we are gonna use, what is it? is it the same as the one from some research? & Saya akan pisahkan pekerjaan yang bisa berjalan sekarang dari integrasi yang menunggu kerangka pipeline, lalu periksa kembali rujukan metrik agar jelas mana yang mengikuti benchmark dan mana yang kita tambahkan. \\
+\addlinespace
+1 Dec\newline 01:46 & okay do what we can do for now, make sure to make a new branch first dont directly push to main yet & Saya akan membuat branch baru terlebih dahulu, lalu mengerjakan bagian yang tidak bergantung pada pipeline: loader, subset reproducible, metrik, CLI, dan tracker/resume dengan fixture offline. \ldots \\
+\addlinespace
+7 Dec\newline 16:37 & can you help me walkthru the schemas.py in kg\_eval & I'll read schemas.py and walk through how its models connect the dataset loader, pipeline, and evaluation results. \\
+\addlinespace
+7 Dec\newline 17:10 & can you draw the graph on how the evaluation process works in this one? like input output & The evaluator has two current execution paths: scored evaluation using synthetic fixtures, and the backend integration smoke test. \ldots \\
+\addlinespace
+7 Dec\newline 17:28 & where do u get the name gold page? & ``Gold page'' means the reference evidence page: the page number the dataset says supports the answer. \ldots \\
+\addlinespace
+9 Dec\newline 19:59 & is that actually how the intended design is? it requires an extractor? & I'll verify that against the original MMLongBench-Doc evaluation code and our project requirements. \\
+\addlinespace
+9 Dec\newline 20:47 & is that applicable for all 3 modes? & Yes---for vector RAG, KG RAG, and hybrid RAG, the same extraction-and-scoring process applies. \ldots \\
+\addlinespace
+9 Dec\newline 21:03 & is there no way to find out the cost at all? also what do you mean by dataset smoke test and broader extractor calibration & I'll check whether Kiyara exposes pricing or per-request charges. I'll also explain the two remaining checks with examples from our evaluator. \\
+\addlinespace
+9 Dec\newline 22:20 & did we make sure the pipeline for eval are the same for each configured mode? or is it supposed to be different for each mode & I'll check what the evaluator shares across strategies and what each mode can change, so I can distinguish the intended comparison from what we've actually \ldots \\
+\addlinespace
+14 Dec\newline 14:23 & in graph rag therea re 3 representative approach, for this project which one was being used KG based? Community based? or text based (HippoRAG2) and then how does this project extract its triples, what does it uses? & I'll check the latest kanggraph-rag main branch and trace how it builds and queries the graph, including where the triples come from. \\
+\end{longtable}
+\end{footnotesize}
