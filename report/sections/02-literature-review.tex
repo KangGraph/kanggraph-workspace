@@ -41,6 +41,11 @@ The best of the 14 evaluated models, GPT-4o, reached an F1 score of 44.9\% \cite
 Twelve of them did worse than their text-only counterparts, which read an optical character recognition (OCR) transcript of the same documents \citep{ma2024mmlongbench}.
 Showing a model every page is therefore not enough on its own.
 
+Retrieving only a few pages brings its own trade-off.
+On this benchmark, giving a text-based RAG system four retrieved pages instead of one raised accuracy on cross-page questions from 7.8\% to 12.2\% \citep{cho2024m3docrag}.
+It also lowered accuracy on unanswerable questions from 41.3\% to 38.1\% \citep{cho2024m3docrag}.
+The number of retrieved pages is therefore a setting that changes results.
+
 Other benchmarks combine several modalities and several documents.
 MultimodalQA contains 29,918 questions that require joint reasoning over text, tables and images \citep{talmor2021multimodalqa}.
 M3DocVQA extends it into an open search with 2,441 questions over 3,368 PDF documents \citep{cho2024m3docrag}.
@@ -108,9 +113,28 @@ LAD-RAG keeps a graph of page layout and cross-page dependencies beside the embe
 In a test on two long-document benchmarks, removing its graph queries lowered retrieval recall by 10\% on average at similar levels of irrelevant pages \citep{sourati2026ladrag}.
 MoLoRAG builds a graph of pages, lets a small vision-language model traverse it and combines the result with semantic relevance \citep{wu2025molorag}.
 
-A graph does not guarantee better answers.
-Graph-based methods did not consistently outperform a BM25 baseline, possibly because graphs built from local chunks hold incomplete or conflicting links \citep{he2026hvm}.
-The way a graph is built therefore affects whether it helps.
+These systems are tested on different datasets and settings.
+Controlled comparisons are therefore needed to see when a graph helps.
+
+\section{Comparisons of graph and vector retrieval}
+\label{sec:comparisons}
+
+Graph-based and vector retrieval have complementary strengths.
+A study that ran both under one protocol on text-only tasks found no consistent winner in question answering \citep{han2026ragvsgraphrag}.
+Vector retrieval did better on single-step and detail questions, and graph-based retrieval did better on questions that need several reasoning steps \citep{han2026ragvsgraphrag}.
+A benchmark built for this comparison likewise found basic RAG at least as good as graph-based methods on simple fact retrieval, and behind them on complex reasoning \citep{xiang2026graphbench}.
+The value of a graph thus depends on the question, and also on what the graph holds.
+
+A graph built by a model can miss what a question needs.
+Only about two thirds of the answer entities appeared in the extracted knowledge graph on two datasets, and retrieval from that graph generally underperformed on question answering \citep{han2026ragvsgraphrag}.
+Methods that passed only graph structure to the model did poorly on most datasets with specific questions, which points to the value of keeping the original text \citep{zhou2025indepth}.
+Graph-based methods also did not consistently outperform a BM25 baseline, possibly because graphs built from local chunks hold incomplete or conflicting links \citep{he2026hvm}.
+The way a graph is built and used therefore affects whether it helps.
+
+Combining graph and dense retrieval is one response to these limits.
+Earlier structure-augmented methods fell considerably below standard RAG on basic factual tasks, and HippoRAG 2 addresses this by tying passages more closely into its graph search \citep{gutierrez2025hipporag2}.
+In the controlled study, passing the context retrieved by both methods to the model improved question answering over the best single method \citep{han2026ragvsgraphrag}.
+Such a combination also gives the model more text than either method alone.
 
 \section{Summary and open questions}
 \label{sec:summary}
@@ -150,4 +174,5 @@ Each of them reaches its graph through embeddings, generated summaries or a mode
 Three questions remain open.
 First, to our knowledge, no study compares retrieval that reads an RDF graph through fixed SPARQL templates, without embeddings, with multimodal vector retrieval on long documents (RQ1).
 Second, we found no study that reports graph retrieval without embeddings, vector retrieval and their combination side by side under the same models and the same amount of text given to the model (RQ2).
-Third, building a graph needs extra model calls, so any gain has to be weighed against the cost in money and time (RQ3).
+The closest study we found enters its graphs through embeddings and gives its combination more text than each method alone \citep{han2026ragvsgraphrag}.
+Third, building a graph needs extra model calls, so any gain has to be weighed against the added cost in tokens and time (RQ3).

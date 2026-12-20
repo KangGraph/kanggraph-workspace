@@ -32,35 +32,37 @@ The graph-based methods in Table~\ref{tab:related} combine graph structure with 
 A gain over vector retrieval can therefore come from the graph, from the added component or from both.
 
 A graph is also not automatically better.
-One study found that graph-based methods did not consistently outperform BM25, a classical ranking by matching words \citep{he2026hvm}.
-Another attributes most of its gain to the graph \citep{guo2025raganything}.
-The two results come from different graphs, models and settings.
-Building such a graph also takes extra model calls \citep{edge2024graphrag}.
+A comparison of vector and graph-based retrieval under one protocol found no consistent winner \citep{han2026ragvsgraphrag}.
+Vector retrieval was ahead on single-step factual questions, and graph-based retrieval was ahead on questions that need several reasoning steps \citep{han2026ragvsgraphrag}.
+Those experiments used text-only benchmarks, so they leave open how the two compare on long documents with figures and tables.
+Building a graph also takes extra model calls \citep{edge2024graphrag}, and graph-based retrieval is often slower \citep{han2026ragvsgraphrag}.
 
 \section{Research questions}
 
 Three research questions follow from these problems.
 The graph in this study is stored in the Resource Description Framework (RDF), the W3C data model for graphs, and it is queried with SPARQL, the query language of RDF \citep{cyganiak2014rdf,harris2013sparql}.
 
-% RQ2 and item 5 below need the 200-question hybrid run (KAN-44), which is not started.
-% Rewrite both if that run is not made.
+% All three methods have 200-question runs (KAN-23, KAN-24, KAN-44). The number of retrieved
+% chunks and the final run series are not decided, so Chapter 4 stays a placeholder.
 \begin{description}
-  \item[RQ1] How does retrieval over an RDF knowledge graph compare with multimodal vector retrieval in answer quality on long documents, when both use the same parser, models, prompt and limit on the text given to the model?
+  \item[RQ1] How does retrieval over an RDF knowledge graph compare with multimodal vector retrieval in retrieval and answer quality on long documents, when both use the same parser, models, prompt and limit on the text given to the model?
   \item[RQ2] Does combining vector search with graph expansion improve on each method alone?
-  \item[RQ3] What does each method cost to index and to query, in money and in time?
+  \item[RQ3] What does each method cost to index and to query, in model calls, tokens and time?
 \end{description}
 
 \section{Objectives and contributions}
 
-The objective is to build a multimodal RAG system over knowledge graphs and to compare it with vector retrieval under equal conditions.
+The objective is to build a multimodal RAG system over knowledge graphs and to compare it with vector retrieval on the same documents and questions.
 The work has five parts.
 
 \begin{enumerate}
   \item An indexing pipeline that turns a PDF into an RDF graph of its sections, pages, text blocks, tables and figures, with entities and relations that a language model extracts.
-  \item Three retrieval methods that share one parser, one set of captions, one answer model and one prompt: vector retrieval, graph retrieval through fixed SPARQL templates without embeddings, and a hybrid of the two.
+  \item Three retrieval methods that share one parser, one set of captions, one answer model and one prompt: vector retrieval, graph retrieval and a hybrid of the two.
+  Graph retrieval uses no embeddings.
+  It picks starting points from entity names, keyword search and the pages or figures that a question names, and it follows them with fixed SPARQL templates.
   \item SPARQL templates for five competency questions, which are questions that the graph must be able to answer \citep{noy2001ontology}.
   \item A chatbot that answers questions about uploaded PDF files and cites the page and element behind each answer.
-  \item A comparison of the three retrieval methods on a sample of MMLongBench-Doc.
+  \item A comparison of the three retrieval methods on a sample of MMLongBench-Doc and on a small set of questions that need several documents.
 \end{enumerate}
 
 \section{Scope and limitations}
@@ -68,7 +70,14 @@ The work has five parts.
 The study covers PDF documents.
 MMLongBench-Doc is the main benchmark, and the comparison uses a sample of its questions with one answer model.
 The results may therefore not carry over to other models or document collections.
-Each question of that benchmark concerns one document, so connections between documents need separate evidence.
+Each question of that benchmark concerns one document.
+A second set, built from MultimodalQA \citep{talmor2021multimodalqa}, holds questions that need two or three documents.
+It is small and was selected by hand, so its results are read as indications only.
+
+The three methods differ in more than the way they search.
+The graph and hybrid methods also run a keyword search, and they send the original images of some retrieved figures to the model, while vector retrieval sends text only, with each figure represented by a written caption.
+Only the graph method makes a model call to analyse each question.
+A difference in results therefore cannot be attributed to the graph alone.
 
 \section{Report structure}
 
