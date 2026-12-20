@@ -6,7 +6,8 @@
 Many questions about a long document can only be answered from several of its parts.
 A chart may hold a value, a table may give its unit, and a paragraph on another page may explain what the chart shows.
 The MMLongBench-Doc benchmark studies this setting with 1,082 questions on 135 PDF documents that average 47.5 pages \citep{ma2024mmlongbench}.
-The best model in that study, GPT-4o, reached an F1 score, the harmonic mean of precision and recall, of only 44.9\% \citep{ma2024mmlongbench}.
+GPT-4o achieved the highest F1 score in that study at 44.9\% \citep{ma2024mmlongbench}.
+F1 is the harmonic mean of precision and recall.
 Long documents with mixed content therefore remain hard even for large models.
 
 Retrieval-augmented generation (RAG) is a common way to ground a language model in a document.
@@ -28,8 +29,8 @@ Chunks that are encoded in isolation lose structural and cross-page dependencies
 A figure and the paragraph that discusses it then reach the model only if the retriever finds each of them on its own.
 
 The effect of the graph itself is hard to read from published systems.
-The graph-based methods in Table~\ref{tab:related} combine graph structure with embedding similarity, with generated summaries or with a model that traverses the graph.
-A gain over vector retrieval can therefore come from the graph, from the added component or from both.
+The graph-based methods in Table~\ref{tab:related} combine graph structure with embedding similarity, generated summaries or a model that traverses the graph.
+A gain over vector retrieval can therefore come from the graph, the added component or both.
 
 A graph is also not automatically better.
 A comparison of vector and graph-based retrieval under one protocol found no consistent winner \citep{han2026ragvsgraphrag}.
@@ -40,7 +41,7 @@ Building a graph also takes extra model calls \citep{edge2024graphrag}, and grap
 \section{Research questions}
 
 Three research questions follow from these problems.
-The graph in this study is stored in the Resource Description Framework (RDF), the W3C data model for graphs, and it is queried with SPARQL, the query language of RDF \citep{cyganiak2014rdf,harris2013sparql}.
+In this study, the graph is stored in the Resource Description Framework (RDF), the W3C data model for graphs, and queried with SPARQL, the query language of RDF \citep{cyganiak2014rdf,harris2013sparql}.
 
 % All three methods have 200-question runs (KAN-23, KAN-24, KAN-44). The number of retrieved
 % chunks and the final run series are not decided, so Chapter 4 stays a placeholder.

@@ -5,76 +5,76 @@
 \label{sec:dataset}
 
 The main evaluation uses a frozen 200-question sample of MMLongBench-Doc.
-The pinned benchmark revision is \texttt{d73f0dc0be7e0a2ff6a403d5fe65fcd96461f384}, and the full benchmark has 1,082 questions over 135 PDF documents \citep{ma2024mmlongbench}.
+The benchmark is pinned at revision \texttt{d73f0dc0be7e0a2ff6a403d5fe65fcd96461f384}. The full benchmark has 1,082 questions over 135 PDF documents \citep{ma2024mmlongbench}.
 The sample contains 200 questions over 100 PDF documents and 4,796 pages.
 A deterministic stratified sampler selected the sample with seed 42 and a tolerance of four questions, balancing page scope and multilabel evidence types.
 The frozen manifest hash is \texttt{23d3b447d926eed17ed3847251c83ccb68fce6f8a26e3e0a7ed0f590f936b307}.
 The selection covers every evidence type and includes unanswerable questions.
 
-By page scope, 90 questions have evidence on a single page and 66 questions cross page boundaries.
-Forty-one questions are unanswerable, and three questions have no valid page label.
+By page scope, 90 questions have evidence on a single page and 66 cross page boundaries.
+Forty-one are unanswerable and three have no valid page label.
 Evidence types are multilabel, so their counts do not sum to 200.
-The sample contains 56 text questions, 40 table questions, 33 chart questions, 56 image questions, 22 layout questions and 43 questions with unknown evidence type.
-For page recall, 156 questions are eligible. The 41 unanswerable questions, one question with invalid gold pages and two questions with missing gold pages are excluded.
+The sample has 56 text, 40 table, 33 chart, 56 image, 22 layout and 43 unknown-type questions.
+For page recall, 156 questions are eligible.
+The excluded set contains the 41 unanswerable questions, one question with invalid gold pages and two with missing gold pages.
 
-A separate cross-document set contains 30 questions that require evidence from two or three PDFs.
-The questions are drawn from the development set of MultimodalQA \citep{talmor2021multimodalqa}, with Wikipedia PDFs fixed to revisions from 1 April 2021.
-The corpus has 64 PDFs and 628 pages, and every question searches five PDFs that mix needed documents with decoys.
-Twenty-five questions need two PDFs and five need three PDFs, for 65 needed PDFs in total.
-The hop-level gold annotations contain 62 gold pages across 28 questions with two gold pages and two questions with three.
-Sixteen questions have image evidence, and all 30 questions are answerable.
-The set was curated by hand to remove broken or guessable questions and questions with lost images, so it is not a random sample and is read as an indication only.
+A separate cross-document set contains 30 questions that need evidence from two or three PDFs.
+The questions come from the development set of MultimodalQA \citep{talmor2021multimodalqa}, with Wikipedia PDFs fixed to revisions from 1 April 2021.
+Its corpus has 64 PDFs and 628 pages. Every question searches five PDFs that mix needed documents with decoys.
+Twenty-five questions need two PDFs and five need three, for 65 needed PDFs in total.
+The hop-level gold annotations contain 62 gold pages across 28 questions with two gold pages and two with three.
+Sixteen questions have image evidence, and all 30 are answerable.
+The set was curated by hand to remove broken or guessable questions and questions with lost images. It is therefore not a random sample and is read as an indication only.
 Its frozen manifest hash is \texttt{1441389f28c76b600195e361a718c4ba42aa93e59da35279ee64fe57550f687e}.
 
 \section{Parsing and captioning}
 \label{sec:parsing}
 
-All three benchmark retrieval methods share one prepared document inventory, so parsing, table text and visual captions are held equal.
+All three benchmark retrieval methods share one prepared document inventory. Parsing, table text and visual captions are therefore held equal.
 The benchmark parses PDFs locally with Docling 2.154.0 and disables Docling OCR.
 The parser records 1-based pages, sections, text blocks, tables and visual assets with page numbers and PDF-point bounding boxes.
-For the R5 200-question series, the frozen inventory uses the earlier R4 parser identity with format \texttt{inventory=2}, which also records the selective full-page visual fallback and local Tesseract 5.5.5 OCR used during that earlier preparation.
+For the R5 200-question series, the frozen inventory uses the earlier R4 parser identity with format \texttt{inventory=2}. That format also records the selective full-page visual fallback and local Tesseract 5.5.5 OCR used during that earlier preparation.
 Tables keep both structured rows and markdown text.
 
 Figures, charts, diagrams and images become searchable through captions generated from their original crops.
-The caption model receives the crop and a prompt that asks it to describe only what is visible, preserve exact labels, numbers, units, legend entries, axes and relationships, avoid inferring missing values, state when text is unreadable and stay concise.
+The caption model receives the crop and a prompt. The prompt asks it to describe only what is visible, preserve exact labels, numbers, units, legend entries, axes and relationships, avoid inferring missing values, state when text is unreadable and stay concise.
 Captions use GLM-5.3-Flash with temperature 0, low reasoning effort, an 8,192-token output limit and concurrency 4.
-Tables are not captioned, and their structured representation remains part of the table asset.
-A caption is required for a visual asset unless the response was empty because its output budget was exhausted, in which case the evaluation adapter leaves the asset uncaptioned and records a skip.
-Both final series reuse their frozen captions instead of buying new caption calls.
+Tables are not captioned. Their structured representation remains part of the table asset.
+A visual asset requires a caption unless the response was empty because the output budget was exhausted. In that case the evaluation adapter leaves the asset uncaptioned and records a skip.
+Both final series reuse their frozen captions without new caption calls.
 
 Chunks are the page-grounded excerpts that retrieval ranks.
-The shared worker inventory emits one text chunk for each non-empty page and one chunk for each table or captioned visual asset.
-Chunk identifiers have the form \texttt{<document-prefix>-p<page>-<index>}, every chunk keeps its 1-based page number, and an asset chunk also keeps its asset identifier.
+The shared worker inventory emits one text chunk for each non-empty page, plus one chunk for each table or captioned visual asset.
+Each chunk retains its 1-based page number and has an identifier of the form \texttt{<document-prefix>-p<page>-<index>}. Asset chunks also retain their asset identifiers.
 The shared configuration records a 1,200-character chunking limit for the legacy merged index.
-The Configuration B, C and Hybrid adapters consume the worker inventory directly, so their canonical excerpts are page text and asset excerpts rather than merged 1,200-character passages.
+The Configuration B, C and Hybrid adapters consume the worker inventory directly. Their canonical excerpts are page text and asset excerpts, not merged 1,200-character passages.
 
 \section{Ontology and graph construction}
 \label{sec:ontology}
 
 The knowledge graph is an RDF dataset with one named graph per PDF document \citep{cyganiak2014rdf}.
-It uses classes for documents, sections, pages, text blocks, assets, entities and evidence.
-The asset class is specialised into tables, figures, images, diagrams and charts.
+It has classes for documents, sections, pages, text blocks, assets, entities and evidence. The asset class is specialised into tables, figures, images, diagrams and charts.
 The structural layer writes \texttt{kg:contains} from a document to its pages and sections, from sections to subsections and pages, and from pages to blocks and assets.
-It also writes \texttt{kg:refersToFigure} and \texttt{kg:refersToTable} from a textual reference to the asset named by a caption number or, when no caption declares that number, to the asset of that kind in reading order.
+It also writes \texttt{kg:refersToFigure} and \texttt{kg:refersToTable} from a textual reference to the asset named by a caption number. When no caption declares that number, the reference points to the asset of that kind in reading order.
 Nodes carry layout metadata such as page number, reading order, bounding box, source caption and chunk or asset identifier.
 No reasoner runs, so the graph writes the most specific class of each asset rather than materialising subclass axioms.
 
-The entity layer is extracted by a language model from each page of text and from the original image of each non-table visual asset.
+A language model extracts the entity layer from each page of text and from the original image of each non-table visual asset.
 Each text unit returns entities with names, aliases, confidence and an \texttt{explained} flag that marks definitions, descriptions or explanations.
 Each visual unit returns entities grounded in labels, legends, axes, numbers and drawn relationships.
-Entity names are normalised with Unicode NFKC, case folding, collapsed whitespace and stripped surrounding punctuation, and one deterministic IRI is kept per document and normalised name.
+Entity names are normalised with Unicode NFKC, case folding, collapsed whitespace and stripped surrounding punctuation. One deterministic IRI is kept per document and normalised name.
 A text unit writes \texttt{kg:mentions} to every extracted entity and adds \texttt{kg:explains} when the entity was marked as explained.
 A visual unit writes \texttt{kg:depicts} to every extracted entity.
 Every extracted edge is described by one \texttt{kg:Evidence} node that records the subject, predicate, object, page, source modality, a snippet of up to 200 characters, method \texttt{llm}, model identifier when reported and confidence.
-A \texttt{kg:coOccursWith} pair is derived from entities extracted from the same unit and is written in both directions without an evidence node, up to 20,000 directed pairs per document.
-The graph construction refuses edges whose subject, object or page lies outside the document.
+The graph derives a \texttt{kg:coOccursWith} pair from entities extracted from the same unit. It writes the pair in both directions without an evidence node, up to 20,000 directed pairs per document.
+Graph construction refuses edges whose subject, object or page lies outside the document.
 
 Same-name links between documents are derived when a question is asked, not stored at indexing time.
-At question time the graph retriever reads the normalised names of entities in the selected same-owner document graphs and links equal names in memory.
+At question time the graph retriever reads normalised entity names in the selected same-owner document graphs and links equal names in memory.
 The links are symmetric, carry no evidence node, write nothing to the stored graph or index, and act as identity aliases without spending an extra hop.
 Their descendants carry a cross-document flag and rank after same-document nodes with equal earlier rank.
 This departs from an earlier design that stored an evidenced \texttt{kg:sameAs} edge in the later document.
-The stored-edge form remains the subject of the cross-document competency query when a graph supplies one.
+When a graph supplies one, the stored-edge form remains the subject of the cross-document competency query.
 
 \section{Retrieval methods}
 \label{sec:retrieval}
@@ -85,14 +85,14 @@ Configuration B ranks canonical chunks only by embedding similarity to the quest
 Document excerpts are embedded during preparation with Cloudflare EmbeddingGemma 2, model \texttt{@cf/google/embeddinggemma-2}, using the document prefix \texttt{title: <filename> | text: <excerpt>}.
 At question time one query embedding is computed with the prefix \texttt{task: search result | query: <question>}.
 Both document and query vectors are unit normalised.
-The retriever compares the query against at most the larger of the configured top-$k$ and 50 candidate chunks, or all chunks when fewer exist, and returns the top 10 ranked chunks.
+The retriever compares the query against at most the larger of the configured top-$k$ and 50 candidate chunks, or against all chunks when fewer exist. It returns the top 10 ranked chunks.
 Configuration C computes no embeddings and loads no embedder.
 
 \subsection{Graph retrieval}
 
 Graph retrieval ranks evidence from the stored document graphs without any embedding call.
 Configuration C first analyses the question with one paid JSON call to GLM-5.3-Flash using the extraction client settings.
-The analysis returns up to 12 entities, 12 aliases, a question type and relevant relation names, and its prompt forbids inventing names.
+The analysis returns up to 12 entities, 12 aliases, a question type and relevant relation names. Its prompt forbids inventing names.
 If the call fails, returns invalid JSON or yields no names, the retriever records the reason and falls back to deterministic content words from the question.
 No model writes SPARQL. The analysis only supplies names and relations to fixed templates in code.
 
@@ -100,16 +100,14 @@ Seeds come from three independent sources, each capped at 12 nodes.
 Name seeds match normalised entity names and aliases in the selected documents, first by exact match and then by token containment.
 Keyword seeds use SQLite FTS5 BM25 over the canonical chunk text, with a raw hit limit of 20 chunks and one best chunk per page.
 Anchor seeds match explicit page, figure and table numbers in the question to page nodes or to assets named by their caption or reading order, and include the text blocks that refer to a named asset.
-Section headings whose words and numbers all occur in the question and that appear on a keyword-hit page also seed their pages.
+Section headings also seed their pages when their words and numbers all occur in the question and they appear on a keyword-hit page.
 The combined seed set is capped at 40 nodes.
 
 Expansion walks at most two hops from those seeds through fixed read-only SPARQL templates \citep{harris2013sparql}.
 The templates bind parameters through a \texttt{VALUES} row, restrict data to the selected owner and document graphs, accept only \texttt{SELECT} queries and reject \texttt{FROM}, \texttt{GRAPH}, \texttt{SERVICE} and \texttt{LOAD}.
-From an entity the expansion can reach units that mention, depict or explain it, co-occurring entities and derived cross-document peers.
-From an asset it can reach referring blocks, containing sections and adjacent pages.
-From a section it reaches contained pages and assets.
-From a page it reaches contained blocks and assets, and page entities when derived cross-document links exist.
-Adjacent pages are used only from a strong match or a vector-seeded hybrid node.
+From an entity, expansion can reach units that mention, depict or explain it, co-occurring entities and derived cross-document peers. From an asset it can reach referring blocks, containing sections and adjacent pages.
+The expansion moves from a section to its contained pages and assets. It moves from a page to contained blocks and assets, and to page entities when derived cross-document links exist.
+The expansion uses adjacent pages only from a strong match or a vector-seeded hybrid node.
 The expanded node set is capped at 40 nodes.
 
 Ranking uses match quality, hop distance, seed specificity and seed order, a cross-document penalty, relation relevance and whether an edge has an evidence node, followed by stable identifiers.
@@ -118,7 +116,7 @@ An explicit anchor remains first unless another page covers more question terms.
 A lone page-text excerpt can be replaced by a richer excerpt such as a table or figure on the same page.
 The context cap is the smaller of 40 nodes and top-$k$, which is 10 chunks in the final arm.
 Configuration C trims over-budget excerpts with a query-aware window that preserves headers and matching text inside the shared 24,000-character budget.
-It also attaches original crops of at most three highest-ranked visual asset excerpts, and crops whose excerpt does not survive the budget are dropped.
+It also attaches original crops of at most three highest-ranked visual asset excerpts. Crops whose excerpt does not survive the budget are dropped.
 If no seed or no resolvable chunk remains, the pipeline returns \texttt{Not answerable} without calling the answer model.
 
 \subsection{Hybrid retrieval}
@@ -126,9 +124,9 @@ If no seed or no resolvable chunk remains, the pipeline returns \texttt{Not answ
 The course brief defines Configuration C as hybrid retrieval.
 This study adds the graph-only method described above and runs the vector-graph hybrid separately as Hybrid.
 Hybrid combines Configuration B's vector ranking with the graph-native evidence of Configuration C under the same node, hop and context budgets.
-It uses deterministic question analysis with no analysis model call.
+It uses deterministic question analysis without an analysis model call.
 It validates the top 10 vector chunks as seed nodes, merges them with the graph-native name, keyword, anchor and section seeds, and expands the union once under the 40-node and two-hop limits.
-Vector seed nodes are not counted twice as graph hits, and graph nodes reached only from vector seeds receive a lower quality tier than graph-native matches.
+Vector seed nodes are not counted twice as graph hits. Graph nodes reached only from vector seeds receive a lower quality tier than graph-native matches.
 
 Fusion deduplicates the ranked vector chunks and graph chunks and orders each distinct chunk by its best rank in either stream.
 Equal-best ranks keep vector order, except that an explicit anchor or heading seed wins a rank tie.
@@ -144,19 +142,20 @@ All methods pass their final excerpts to the same answer model and prompt.
 The answer model is GLM-5.3-Flash through OpenCode Go, with temperature 0, low reasoning effort and a 2,048-token output limit.
 The system prompt requires the model to answer only from the provided excerpts, cite every excerpt it uses by writing its chunk identifier in square brackets, avoid outside knowledge, stay concise and reply exactly \texttt{Not answerable} when the excerpts do not contain the answer.
 The user message lists excerpts in rank order as \texttt{[chunk-id] (page N, kind)} followed by the excerpt text and then the question.
-Formatted excerpts, labels and separators share a 24,000-character budget, which excludes the system prompt and the question.
+Formatted excerpts, labels and separators share a 24,000-character budget. That budget excludes the system prompt and the question.
 If no excerpt survives the budget, the pipeline abstains without an answer call.
 
 The content sent to the model differs by retrieval method.
 Configuration B sends text only, with every figure represented by its caption when an asset chunk is retrieved.
-Configuration C and Hybrid also attach the original images of at most three highest-ranked visual asset excerpts, and an image whose excerpt does not survive the budget is dropped. Each attached image is labelled with its chunk identifier after the same text prompt.
+Configuration C and Hybrid also attach the original images of at most three highest-ranked visual asset excerpts. An image whose excerpt does not survive the budget is dropped.
+Each attached image is labelled with its chunk identifier after the same text prompt.
 The text prompt and system message are identical across methods, so the image attachments are a known modality asymmetry rather than a controlled variable.
 
-Citations are parsed from the answer and mapped back to the excerpts that were actually in the context.
-Only bracketed chunk identifiers present in the final context become citations.
-Page numbers are derived from those chunks, and identifiers or page numbers written by the model that were not in the context are ignored.
+Citations are parsed from the answer and mapped back to the excerpts in the final context.
+Only bracketed chunk identifiers present in that context become citations.
+Page numbers are derived from those chunks. Identifiers or page numbers written by the model that were not in the context are ignored.
 Cited pages are the sorted unique pages of the accepted chunks, and an answer parsed as \texttt{Not answerable} carries no citations.
-Asset chunks keep an asset identifier so the demonstration interface can show the corresponding crop, but benchmark page recall is computed from retrieved pages rather than from citations.
+Asset chunks keep an asset identifier so the demonstration interface can show the corresponding crop. Benchmark page recall is computed from retrieved pages, not from citations.
 
 \section{Competency questions}
 \label{sec:competency}
@@ -165,20 +164,20 @@ Five competency questions define what the document graph must be able to answer 
 They are implemented as five fixed, parameterised, read-only SPARQL \texttt{SELECT} templates over the in-process graph store.
 The templates accept scope and entity parameters only through bound values, reject \texttt{FROM}, \texttt{GRAPH}, \texttt{SERVICE} and \texttt{LOAD}, and run only over the selected named graphs.
 Deterministic wrappers verify each graph's owner and document identifiers, resolve an entity only inside the selected documents and reject any returned node outside that scope.
-Every template has a hard row cap of 1,000, and the wrappers default to 50 rows for CQ1 to CQ4 and 20 nodes for CQ5.
+Every template has a hard row cap of 1,000. The wrappers default to 50 rows for CQ1 to CQ4 and 20 nodes for CQ5.
 The queries make no model call and do not change production retrieval.
 
 CQ1 asks which visual elements depict or explain an entity.
 Its template \texttt{CQ1\_}\allowbreak\texttt{VISUAL\_}\allowbreak\texttt{ELEMENTS} follows \texttt{kg:depicts} and \texttt{kg:explains} from entities to assets and returns the asset type, asset identifier, page, caption, chunk identifier and relation.
 
-CQ2 asks which section text refers to a table or figure.
+CQ2 asks which section contains text that refers to a table or figure.
 Its template \texttt{CQ2\_}\allowbreak\texttt{SECTION\_}\allowbreak\texttt{REFERENCES} follows \texttt{kg:refersToFigure} and \texttt{kg:refersToTable} from a referring block to the asset and returns the containing section, block text, page, chunk, asset type, caption and relation.
 
 CQ3 asks which entities co-occur with an entity in text and visual units.
 Its template \texttt{CQ3\_}\allowbreak\texttt{CO\_}\allowbreak\texttt{OCCURRING\_}\allowbreak\texttt{ENTITIES} follows \texttt{kg:coOccursWith} pairs and reports the other entity's label and normalised name, the context type, unit, page and chunk identifier.
 
 CQ4 asks for evidence in a named target document for a concept in a named source document.
-Its template \texttt{CQ4\_CROSS\_DOCUMENT\_EVIDENCE} sees only those two named graphs, requires an evidenced \texttt{kg:sameAs} link between source and target entities with equal normalised names, and returns visual or table evidence reached by \texttt{kg:depicts}, \texttt{kg:explains} or a text reference, with its page, chunk, section and role.
+Its template \texttt{CQ4\_CROSS\_DOCUMENT\_EVIDENCE} sees only those two named graphs. It requires an evidenced \texttt{kg:sameAs} link between source and target entities with equal normalised names, and returns visual or table evidence reached by \texttt{kg:depicts}, \texttt{kg:explains} or a text reference, with its page, chunk, section and role.
 
 CQ5 asks for the most relevant grounded multimodal subgraph for a complex question.
 Its template \texttt{CQ5\_MULTIMODAL\_SUBGRAPH} ranks lexical entity seeds from the question with no paid analysis call, then returns nodes, relations and evidence for at most four lexically best entities.
@@ -188,23 +187,23 @@ Rows are ordered by seed score, evidence presence, relation priority, page and s
 \label{sec:demo}
 
 The demonstration is a web chat application with a Next.js frontend, a NestJS backend and a private Python retrieval worker.
-Authenticated users upload PDFs after explicit consent, see indexing status, select ready and unexpired PDFs and choose a retrieval strategy available on every selected document before asking a question.
-The backend accepts PDFs up to 5 MiB and 50 pages, keeps at most 5 active documents per user and allows 10 uploads and 100 PDF pages per user per UTC day.
+Authenticated users upload PDFs after explicit consent. They see indexing status, select ready and unexpired PDFs and choose a retrieval strategy available on every selected document before asking a question.
+The backend accepts PDFs up to 5 MiB and 50 pages. It keeps at most 5 active documents per user and allows 10 uploads and 100 PDF pages per user per UTC day.
 Before storing a PDF or starting paid work, the backend asks the worker for its actual page count.
 It then stores the source PDF in private object storage and queues indexing.
 
-The production worker profile parses uploaded PDFs with LlamaParse rather than Docling and builds the same shared inventory of text, tables and captioned visual assets.
+The production worker profile parses uploaded PDFs with LlamaParse rather than Docling. It builds the same shared inventory of text, tables and captioned visual assets.
 Indexing runs the knowledge-graph strategy first and the vector strategy second over that one inventory.
-Hybrid retrieval is derived at question time and is offered only when every selected document has both graph and vector indexes ready.
-A chat request names one to five owned, ready and unexpired document identifiers and a shared strategy, and the worker returns an answer with page-grounded citations that resolve to page crops.
+Hybrid retrieval is derived at question time. It is offered only when every selected document has both graph and vector indexes ready.
+A chat request names one to five owned, ready and unexpired document identifiers and a shared strategy. The worker returns an answer with page-grounded citations that resolve to page crops.
 Chats that use document retrieval stay private and cannot be shared.
 
 Stored PDFs, vectors, graphs, crops and indexes are kept for 24 hours by default after upload.
-Production configuration caps retention at 24 hours, and both the interface and the backend expose the remaining time.
+Production configuration caps retention at 24 hours. Both the interface and the backend expose the remaining time.
 Expired or deleted documents are refused for questions, crops and direct file access.
-A background expiry sweep deletes the source PDF and the complete worker artifact prefix for that owner and content hash when no other live record or indexing lease still references it, and defers retries on failure.
+A background expiry sweep deletes the source PDF and the complete worker artifact prefix for that owner and content hash when no other live record or indexing lease still references it. It defers retries on failure.
 The worker also enforces manifest expiry on stored artifact reads and refuses expired writes.
-The upload notice states that LlamaParse reports 48-hour retention for uploaded source and cache files and that KangGraph cannot guarantee deletion of provider-side copies, so the 24-hour limit is the application's own retention window.
+The upload notice states that LlamaParse reports 48-hour retention for uploaded source and cache files and that KangGraph cannot guarantee deletion of provider-side copies. The 24-hour limit is therefore the application's own retention window.
 
 \section{Experimental setup and metrics}
 \label{sec:setup}
@@ -213,53 +212,52 @@ The main experiment compares Configuration B, Configuration C and Hybrid on the 
 The same comparison is repeated on the 30-question cross-document set.
 Within each set, the three methods share the manifest, parser inventory and captions, canonical chunks, answer model, answer prompt, 24,000-character context budget, top-10 chunk limit and scorer.
 The graph settings are two hops, 12 seeds per source, 40 expanded nodes and 20 raw keyword hits, with BM25 reranking disabled and at most three image attachments.
-The final R5 series used one recorded run per method, executed in the order C, Hybrid and B on the merged code tree.
+The final R5 series used one recorded run per method. The runs were executed in the order C, Hybrid and B on the merged code tree.
 
 The recorded R5 runs left 22 terminal evaluator-parse failures at score zero, with 6 for C, 6 for Hybrid and 10 for B.
 A separate evaluator-only recovery retried those failed rows from their saved responses with the same frozen evaluator, prompt, parser and scorer.
-It recovered 22 of 22 rows in 24 evaluator requests, with no answer, retrieval, embedding or preparation calls, and left nonfailed predictions and page recall unchanged.
+It recovered 22 of 22 rows in 24 evaluator requests with no answer, retrieval, embedding or preparation calls. Nonfailed predictions and page recall were unchanged.
 The final recovered view therefore has 200 completed rows for every method.
 In the 30-question series, B had one failed row with missing retrieval telemetry after an interruption.
-The original 30-question view keeps that row at zero, and a matched-29 sensitivity view excludes it from every method.
+The original 30-question view keeps that row at zero. A matched-29 sensitivity view excludes it from every method.
 
 Several differences beyond the retrieval method remain, so the comparison is descriptive and cannot be attributed to the graph alone.
-Configuration B is text-only and uses neither keyword search nor question analysis.
-Configuration C and Hybrid both run the keyword search and both attach up to three original image crops, while only C makes the paid question-analysis call and Hybrid uses deterministic analysis.
-Graph extraction and graph construction are part of the preparation path for C and Hybrid but not for B.
-Only B and Hybrid compute a query embedding, and Configuration C trims over-budget excerpts with a query-aware window while B and Hybrid use rank-order truncation.
-The R5 runs reused frozen preparation artifacts with zero preparation calls, and the R4 preparation that produced those artifacts was an incremental selective rebuild over frozen earlier inventories rather than a cold-start index.
+Configuration B is text-only. It uses neither keyword search nor question analysis.
+Configuration C and Hybrid both run keyword search and attach up to three original image crops. Only C makes the paid question-analysis call, and Hybrid uses deterministic analysis.
+Graph extraction and graph construction are part of the preparation path for C and Hybrid, but not for B.
+Only B and Hybrid compute a query embedding. Configuration C trims over-budget excerpts with a query-aware window, while B and Hybrid use rank-order truncation.
+The R5 runs reused frozen preparation artifacts with zero preparation calls. The R4 preparation that produced those artifacts was an incremental selective rebuild over frozen earlier inventories, not a cold-start index.
 The study therefore compares complete system variants and does not claim a single-variable causal effect.
 
 Answers are scored with a pinned rule scorer, \texttt{mmlongbench-doc-d73f0dc-safe-v1}, adapted from the benchmark evaluation \citep{ma2024mmlongbench}.
 Integer answers require the same parsed integer.
 Float answers allow 1\% relative tolerance or rounded agreement.
-String answers use normalised exact match for values such as URLs, dates, times and numbers, and otherwise normalised edit similarity that scores zero when the similarity does not exceed 0.5.
-List answers require equal length. They sort cleaned elements and require exact joined equality when the first element is numeric or an exact-match value, and otherwise take the minimum pairwise string similarity.
+String answers use normalised exact match for values such as URLs, dates, times and numbers. Otherwise they use normalised edit similarity, which scores zero when the similarity does not exceed 0.5.
+List answers require equal length. They sort cleaned elements and require exact joined equality when the first element is numeric or an exact-match value. Otherwise they take the minimum pairwise string similarity.
 Malformed or empty outputs score zero.
 Accuracy is the mean rule score over all planned questions, so partial credit contributes and failures remain at zero.
 F1 is the harmonic mean of answer precision and answer recall.
-Answer recall sums scores over answerable questions, while precision divides the same credit by the number of predictions that are not exactly \texttt{Not answerable}.
+Answer recall is the mean score across answerable questions. Precision divides the sum of those scores by the number of predictions that are not exactly \texttt{Not answerable}.
 Failures predict \texttt{Fail to answer} and remain in the precision denominator.
 A separate evaluator model, DeepSeek V4.1 Flash at temperature 0 with a 2,048-token ceiling, extracts the model's free-form response into the benchmark's \texttt{Extracted answer} and \texttt{Answer format} fields.
 This replaces the GPT-4o extractor used in the original benchmark evaluation \citep{ma2024mmlongbench}.
-The extractor parser is strict. It allows one additional response attempt for an empty or non-text reply, a strict parse failure or a truncated reply inside a shared four-attempt ceiling, and it never retries a valid answer based on its score.
+The extractor parser is strict. It allows one additional response attempt for an empty or non-text reply, a strict parse failure or a truncated reply inside a shared four-attempt ceiling. It never retries a valid answer based on its score.
 The policy version is \texttt{extractor-response-retry-v1}.
 
-Page recall is measured from retrieved pages after the context budget, never from citations.
+Page recall in both sets is measured from retrieved pages after the context budget, never from citations.
 Retrieved chunks are ordered by rank and collapsed to unique pages by first occurrence, so $k$ counts unique pages in the post-budget ranking rather than chunks requested.
 Recall@$k$ is the share of gold evidence pages present among the first $k$ unique retrieved pages for $k \in \{1,3,5,10\}$.
 Full delivered page recall uses every unique post-budget delivered page and equals Recall@10 in the top-10 arm, because at most ten chunks and therefore at most ten unique pages are delivered.
 Fixed Recall@5 is reported separately for comparison.
 In the 200-question set, page recall covers the 156 questions with valid gold-page annotations.
 In the 30-question set, document recall covers the 65 needed PDFs, page recall covers the 62 hop-gold pages, and hop coverage records whether both, neither or one of the two evidence hops was reached.
-Harness page recall is null for that set because its dataset carries no inline gold-page labels, so an offline protocol joins tracker retrieval pages to the frozen selection and hop-gold files.
-Page recall in both sets uses retrieved pages rather than citations.
+Harness page recall is null for that set because its dataset carries no inline gold-page labels. An offline protocol therefore joins tracker retrieval pages to the frozen selection and hop-gold files.
 
 Cost and latency are read from the run tracker, with unknown values left null.
-Every provider call records requested and reported model identifiers, input, output, cached and reasoning tokens when reported, and its provider charge when present, deduplicated by call identifier.
+Every provider call records requested and reported model identifiers, input, output, cached and reasoning tokens when reported, and its provider charge when present. Calls are deduplicated by call identifier.
 Missing usage or price remains unknown and is never replaced with zero.
 Cloudflare query embeddings are priced at \$0.0017 per million input tokens in the configuration.
-OpenCode Go is a flat-rate subscription that reports a zero charge and no per-token bill, so actual Go cost in US dollars is unknown and total cost remains incomplete.
+OpenCode Go is a flat-rate subscription that reports a zero charge and no per-token bill. Actual Go cost in US dollars is therefore unknown, and total cost remains incomplete.
 Preparation cost is reported separately from query cost.
 Any list-price equivalent in the analysis is labelled as a modelled indicator rather than a billed amount.
 Latency is recorded from tracker stage spans in milliseconds, including pipeline time, evaluator extraction time and total time per question.
@@ -268,10 +266,10 @@ Latency is recorded from tracker stage spans in milliseconds, including pipeline
 \label{sec:reproducibility}
 
 The implementation baseline is merged commit {\footnotesize\texttt{7730bbc412cec064059d4fdf2585b57f07884abf}} with tree {\footnotesize\texttt{347ca82ff0110637fe71bfd6ed8dfc2c4d96f58c}}.
-The final runs used a checkout whose only differences were documentation changes and whose implementation tree was identical.
+The final runs used a checkout whose only differences were documentation changes. Its implementation tree was identical.
 The environment uses Python 3.12, Docling 2.154.0 and locked project dependencies.
 Answer generation, captioning and graph extraction request \texttt{glm-5.3-flash} through OpenCode Go at \texttt{https://opencode.ai/inference/go/openai/v1}.
-Answer calls use temperature 0, low reasoning effort and a 2,048-token ceiling, while caption and extraction calls use temperature 0, low reasoning effort, an 8,192-token ceiling and concurrency 4.
+Answer calls use temperature 0, low reasoning effort and a 2,048-token ceiling. Caption and extraction calls use temperature 0, low reasoning effort, an 8,192-token ceiling and concurrency 4.
 The evaluator requests \texttt{deepseek-v4.1-flash} through the same Go route at temperature 0 with a 2,048-token ceiling.
 Vector retrieval requests \texttt{@cf/google/embeddinggemma-2} from Cloudflare Workers AI with batch size 8.
 Requested and reported model identifiers matched in the final runs.
@@ -280,14 +278,13 @@ The answer prompt hash was identical across the three methods.
 Two frozen preparation histories are preserved explicitly and are not interchangeable.
 The R5 200-question series uses historical R4 fixtures with parser identity \texttt{inventory=2}, caption model \texttt{glm-5.3-flash} and an isolated copy of the inventories, crops, vectors and extraction cache.
 Its frozen extraction cache contains 11,224 extracted units and one recorded skip.
-The 30-question series uses older fixtures with parser identity \texttt{inventory=1} from an earlier commit, copied to a new replay scope through the explicit frozen-inventory provenance field.
-Its cache contains 1,750 extracted units and preserves 170 historical skips.
+The 30-question series uses older fixtures with parser identity \texttt{inventory=1} from an earlier commit. Its cache contains 1,750 extracted units and preserves 170 historical skips. These fixtures were copied to a new replay scope through the explicit frozen-inventory provenance field.
 Both series were replayed on the 7730bbc code with zero preparation calls.
-The current merged-tree parser identity would be \texttt{inventory=3} with bounded fallback limits, and it was neither used nor relabelled for either series.
+The current merged-tree parser identity would be \texttt{inventory=3} with bounded fallback limits. It was neither used nor relabelled for either series.
 Parser identities, manifest hashes, configuration file hashes, run identifiers and usage records are stored with the run artifacts.
 
 Pricing is part of the recorded configuration rather than code.
-The Go profiles deliberately omit token prices because the subscription is flat-rate, so Go calls preserve reported raw allowance and list fields while US-dollar cost stays unknown.
+The Go profiles deliberately omit token prices because the subscription is flat rate. Go calls therefore preserve reported raw allowance and list fields, while US-dollar cost stays unknown.
 The Cloudflare embedding configuration records the documented input rate of \$0.0017 per million tokens.
 Provider responses vary between calls, and each final series contributes one recorded run per method.
 The reported results therefore describe these recorded runs and do not claim bit-identical regeneration.
