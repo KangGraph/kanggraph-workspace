@@ -40,10 +40,37 @@ Then reality hit: at least in our experiments, the knowledge graph did not clear
 \section{Tristan Agra Yudhistira}
 
 \subsection*{Individual contribution reflection}
-\placeholder{150 words, written by this member.}
+This was my first time building RAG and Graph RAG into a working web chatbot.
+What I enjoyed most was being able to ask a question about several PDFs and open the pages behind the answer.
+
+I built the frontend and backend for uploading PDFs, tracking indexing progress and previewing sources.
+I also deployed the web app and API on Fly.io.
+On the retrieval side, I helped combine vector search with graph traversal and link entities with the same name across documents.
+
+I coordinated the final benchmarks and helped write up the results.
+One comparison stuck with me.
+On the 29 questions all three methods completed, Hybrid found evidence for both hops more often than vector search, yet their answer accuracy was almost identical.
+That result changed how I judge a chatbot.
+I now want to see which passages reached the model and how it used them in its answer.
 
 \subsection*{Generative AI use}
-\placeholder{The prompting log, or a declaration of non-use.}
+I used GPT-6.3 Astra in Pi to coordinate the work. It delegated tasks to DeepSeek V4.1 Flash through OpenCode Go.
+The agents helped run the benchmarks, check the scores, draft and edit the report, and prepare this reflection and prompting log.
+These are selected prompts I sent to Pi, with the original wording preserved.
+
+\begin{footnotesize}
+\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.49\linewidth}>{\raggedright\arraybackslash}X@{}}
+  \toprule
+  Prompt & How the output was used \\
+  \midrule
+  ``also could u delegate work to do the final run of oue multi hop 30 questions each? it's linked with issue KAN-41 and KAN-43. the dataset is on the kaggle'' & The agents ran all three methods on the same 30 questions. The report includes the interrupted vector request and a separate comparison of the 29 questions all methods completed. \\
+  \addlinespace
+  ``pls delegate the work for that'' & This referred to the Humanizer editing pass. The agents revised the abstract and five chapters, checked the numbers and citations, and rebuilt the PDF. \\
+  \addlinespace
+  ``could u fill the individual contribution reflection and the gen ai use for me (tristan agra yudhistira). tell them what's my work and about reflection, this is my first time building RAG and Graph RAG on real chatbot web, so the experience is great and blabla. delegate the work'' & The agents used my description of the experience and the project commit history to draft this reflection. They used the conversation to compile this log. \\
+  \bottomrule
+\end{tabularx}
+\end{footnotesize}
 
 \clearpage
 \section{Muhammad Zaid Ats Tsabit}
