@@ -24,9 +24,8 @@ This study asks how much such a graph helps on long multimodal documents.
 
 \section{Problem statement}
 
-Vector retrieval does not keep the links between the parts of a document.
-Chunks that are encoded in isolation lose structural and cross-page dependencies \citep{sourati2026ladrag}.
-A figure and the paragraph that discusses it then reach the model only if the retriever finds each of them on its own.
+Vector retrieval does not keep the links between the parts of a document \citep{sourati2026ladrag}.
+A figure and the paragraph that discusses it reach the model only if the retriever finds each of them on its own.
 
 The effect of the graph itself is hard to read from published systems.
 The graph-based methods in Table~\ref{tab:related} combine graph structure with embedding similarity, generated summaries or a model that traverses the graph.
@@ -40,11 +39,8 @@ Building a graph also takes extra model calls \citep{edge2024graphrag}, and grap
 
 \section{Research questions}
 
-Three research questions follow from these problems.
 In this study, the graph is stored in the Resource Description Framework (RDF), the W3C data model for graphs, and queried with SPARQL, the query language of RDF \citep{cyganiak2014rdf,harris2013sparql}.
 
-% All three methods have 200-question runs (KAN-23, KAN-24, KAN-44). The number of retrieved
-% chunks and the final run series are not decided, so Chapter 4 stays a placeholder.
 \begin{description}
   \item[RQ1] How does retrieval over an RDF knowledge graph compare with multimodal vector retrieval in retrieval and answer quality on long documents, when both use the same parser, models, prompt and limit on the text given to the model?
   \item[RQ2] Does combining vector search with graph expansion improve on each method alone?
